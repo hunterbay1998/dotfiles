@@ -3,6 +3,11 @@
 // ║        https://niri-wm.github.io/niri/Configuration           ║
 // ╚═══════════════════════════════════════════════════════════════╝
 include "noctalia.kdl"
+
+
+environment
+animations {
+}
 include "rules.kdl"
 include "keybinds.kdl"
 include "laptop-screen.kdl"
@@ -23,6 +28,9 @@ input {
     touchpad {
         tap
     }
+    mouse
+
+    trackpoint
 }
 
 // ───────────────────────────────────────────────────────────────
@@ -54,7 +62,7 @@ output "DP-1" {
 //  LAYOUT
 // ───────────────────────────────────────────────────────────────
 layout {
-    gaps 16
+    gaps 0 // niri-gaps restore=15
     center-focused-column "never"
 
     preset-column-widths {
@@ -68,12 +76,17 @@ layout {
     // Border is always visible, so the focus ring is redundant.
     focus-ring {
         off
+
+        width 3
     }
 
     // Colors come from noctalia.kdl (included at the bottom).
     border {
         width 2
     }
+    struts {
+    }
+    default-column-display "normal"
 }
 
 // ───────────────────────────────────────────────────────────────
