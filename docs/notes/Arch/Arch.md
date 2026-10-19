@@ -6,6 +6,7 @@
 - [[fstab]]
 - [[ssh]]
 - [[systemd]]
+- [[journalctl]]
 - [[permissions]]
 - [[shell]]
 - [[packages]]

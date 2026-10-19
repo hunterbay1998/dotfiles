@@ -2,7 +2,7 @@
 //  WINDOW RULES
 // ───────────────────────────────────────────────────────────────
 window-rule {
-    geometry-corner-radius 0 // niri-gaps restore=12
+    geometry-corner-radius 12
     clip-to-geometry true
 }
 
