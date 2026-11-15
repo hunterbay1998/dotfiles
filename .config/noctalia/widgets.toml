@@ -1,6 +1,6 @@
 [widget.Update]
 glyph = "chevrons-up"
-icon_color = "outline"
+icon_color = "outline_variant"
 tooltip = "Update"
 type = "custom_button"
 
@@ -19,18 +19,18 @@ show_label = false
 
 [widget.bluetooth]
 color = "on_secondary"
-icon_color = "outline"
+icon_color = "outline_variant"
 scale = 0.90000000000000013
 
 [widget.brightness]
-color = "outline"
+color = "outline_variant"
 icon_color = "#DB902D"
 scale = 1.1500000000000001
 show_label = false
 
 [widget.clipboard]
 color = "on_secondary"
-icon_color = "outline"
+icon_color = "outline_variant"
 scale = 0.90000000000000013
 
 [widget.clock]
@@ -46,7 +46,7 @@ enabled = false
 hide_when_no_media = true
 
 [widget.network]
-color = "outline"
+color = "outline_variant"
 icon_color = "primary"
 scale = 1.1500000000000001
 show_label = false
@@ -56,11 +56,11 @@ icon_color = "secondary"
 scale = 0.85000000000000009
 
 [widget.notifications]
-color = "outline"
+color = "outline_variant"
 icon_color = "on_surface"
 
 [widget.session]
-color = "outline"
+color = "outline_variant"
 icon_color = "error"
 scale = 1.1500000000000001
 
@@ -72,14 +72,14 @@ detached_panel = true
 drawer = true
 
 [widget.volume]
-color = "outline"
+color = "outline_variant"
 icon_color = "secondary"
 scale = 1.1500000000000001
 show_label = false
 
 [widget.wallpaper]
 color = "on_secondary"
-icon_color = "outline"
+icon_color = "outline_variant"
 scale = 0.90000000000000013
 
 [widget.workspaces]
@@ -97,7 +97,7 @@ active_pill_size = 2.2
 inactive_pill_size = 1.0
 focused_color = "primary"
 occupied_color = "secondary"
-empty_color = "surface_variant"
+empty_color = "surface_container"
 urgent_color = "error"
 change_color_on_hover = true  # false = keep configured workspace colors while hovering
 focused_output_only = false  # true = only the focused monitor highlights its active workspace

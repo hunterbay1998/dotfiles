@@ -10,6 +10,7 @@ window-rule {
 window-rule {
     match app-id="kitty"
     match app-id="yazi"
+    match app-id="nvpn"
     draw-border-with-background false
     background-effect {
         blur true
@@ -63,3 +64,11 @@ window-rule {
 // ───────────────────────────────────────────────────────────────
 
 
+
+// nvpn (NordVPN fzf menu): small floating window
+window-rule {
+    match app-id="nvpn"
+    open-floating true
+    default-column-width { fixed 760; }
+    default-window-height { fixed 460; }
+}
