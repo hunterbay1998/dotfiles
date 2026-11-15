@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "operators.md",
+                "file": "functions.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "operators"
+              "title": "functions"
             }
           }
         ]
@@ -190,6 +190,9 @@
   },
   "active": "667c2b1572ecc9af",
   "lastOpenFiles": [
+    "Untitled 1.canvas",
+    "Untitled.canvas",
+    "operators.md",
     "markdown.md",
     "automate.md",
     "functions.md",

@@ -62,7 +62,7 @@ output "DP-1" {
 //  LAYOUT
 // ───────────────────────────────────────────────────────────────
 layout {
-    gaps 15
+    gaps 0 // niri-gaps restore=15
     center-focused-column "never"
 
     preset-column-widths {
@@ -108,3 +108,8 @@ blur {
 
 
 
+
+// Don't show the hotkey overlay at startup (Mod+Shift+/ still opens it)
+hotkey-overlay {
+    skip-at-startup
+}
