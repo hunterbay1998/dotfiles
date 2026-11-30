@@ -1,3 +1,9 @@
+[plugin_settings."oldirtty/color_picker"]
+picker_tool = "grim_slurp"
+
+[plugin_settings."noctalia/wallhaven"]
+api_key = ""
+
 [plugin_settings."tordex/system-updater"]
 panel_placement = "floating"
 

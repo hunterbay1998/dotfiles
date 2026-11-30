@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""niri keybind search: a searchable cheatsheet that can also run the bind you pick.
+
+    niri-keybinds toggle         open the menu, or close it if it's already open (Mod+Shift+/)
+    niri-keybinds menu           rebuild keybinds.md from keybinds.kdl and show the bind names in fzf
+    niri-keybinds preview NAME   print the keys for a bind (the fzf preview pane)
+"""
+import json
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+KDL_FILE = HERE / "keybinds.kdl"
+MD_FILE = HERE / "keybinds.md"
+APP_ID = "keybinds"
+
+# Short names for the menu, keyed by each bind's hotkey-overlay-title.
+# "{n}" stands for a number, so "Go to workspace {n}" covers workspaces 1 to 9.
+# Binds that share a short name are merged onto one line.
+# A bind that isn't listed here shows its full hotkey-overlay-title instead.
+NAMES = {
+    "Open the Noctalia launcher": "Launcher",
+    "Open the launcher in web-links mode": "Web search",
+    "Show niri hotkey overlay": "Hotkey overlay",
+    "Keybind search (fzf)": "Keybind search",
+    "Keybind cheatsheet (searchable)": "Cheatsheet",
+    "Open a Terminal: kitty": "Terminal",
+    "Open File Manager: yazi": "Yazi",
+    "Open File Manager: nautilus": "Nautilus",
+    "System update: update.py": "Update",
+    "System control menu: control.py": "Control menu",
+    "NordVPN menu (fzf)": "NordVPN",
+    "Lock the Screen": "Lock",
+    "Toggle the bar": "Toggle bar",
+    "Toggle keyboard layout (US ANSI / UK ISO)": "Keyboard layout",
+    "Toggle overview": "Overview",
+    "Close window": "Close",
+    "Focus column left": "Focus left",
+    "Focus column right": "Focus right",
+    "Focus window below (or workspace)": "Focus down",
+    "Focus window above (or workspace)": "Focus up",
+    "Focus first column": "Focus first",
+    "Focus last column": "Focus last",
+    "Move column left": "Move left",
+    "Move column right": "Move right",
+    "Move window down (or to workspace)": "Move down",
+    "Move window down": "Move down",
+    "Move window up (or to workspace)": "Move up",
+    "Move window up": "Move up",
+    "Move column to first": "Move to first",
+    "Move column to last": "Move to last",
+    "Focus monitor left": "Monitor left",
+    "Focus monitor right": "Monitor right",
+    "Focus monitor below": "Monitor down",
+    "Focus monitor above": "Monitor up",
+    "Move column to monitor left": "To monitor left",
+    "Move column to monitor right": "To monitor right",
+    "Move column to monitor below": "To monitor down",
+    "Move column to monitor above": "To monitor up",
+    "Toggle laptop screen": "Laptop screen",
+    "Turn off monitors": "Monitors off",
+    "Focus workspace below": "Workspace down",
+    "Focus workspace above": "Workspace up",
+    "Move column to workspace below": "Column to ws down",
+    "Move column to workspace above": "Column to ws up",
+    "Move workspace down": "Reorder ws down",
+    "Move workspace up": "Reorder ws up",
+    "Go to workspace {n}": "Workspace 1-9",
+    "Move column to workspace {n}": "Column to ws 1-9",
+    "Move window to workspace {n}": "Window to ws 1-9",
+    "Stack window into left column (or pop out)": "Stack left",
+    "Stack window into right column (or pop out)": "Stack right",
+    "Pull window on the right into this column": "Pull in",
+    "Pop bottom window out of this column": "Pop out",
+    "Cycle column width (1/3, 1/2, 2/3)": "Width",
+    "Cycle column width backwards": "Width back",
+    "Cycle window height": "Height",
+    "Reset window height": "Reset height",
+    "Maximize column": "Maximize column",
+    "Fullscreen window": "Fullscreen",
+    "Maximize window to screen edges": "Maximize",
+    "Expand column to fill free space": "Fill space",
+    "Toggle tile gaps (0 / normal)": "Gaps",
+    "Center column": "Center",
+    "Center visible columns": "Center all",
+    "Column narrower (10%)": "Narrower",
+    "Column wider (10%)": "Wider",
+    "Window shorter (10%)": "Shorter",
+    "Window taller (10%)": "Taller",
+    "Toggle floating window": "Float",
+    "Switch focus between floating/tiling": "Float / tile focus",
+    "Toggle tabbed column": "Tabbed column",
+    "Next tab (wraps to first)": "Next tab",
+    "Previous tab (wraps to last)": "Previous tab",
+    "Focus tab {n}": "Tab 1-9",
+    "Screenshot (select area)": "Screenshot area",
+    "Screenshot whole screen": "Screenshot screen",
+    "Screenshot window": "Screenshot window",
+    "Power Menu": "Power menu",
+    "Toggle app shortcut inhibit": "Inhibit shortcuts",
+    "Quit niri": "Quit niri",
+}
+
+GROUPS = ["main", "noctalia", "niri"]
+
+# Windows logo from the Nerd Font symbols built into kitty; shown instead of "super" in the preview
+SUPER_ICON = "\uf17a"
+
+KEY_NAMES = {
+    "mod": "super", "return": "enter", "page_down": "page down", "page_up": "page up",
+    "bracketleft": "[", "bracketright": "]", "comma": ",", "period": ".",
+    "minus": "-", "equal": "=", "slash": "/", "escape": "esc", "print": "print screen",
+    "wheelscrolldown": "scroll down", "wheelscrollup": "scroll up",
+    "wheelscrollleft": "scroll left", "wheelscrollright": "scroll right",
+}
+
+BIND_RE = re.compile(r'^\s*(\S+)\s+(.*?)\{\s*(.*?)\s*\}\s*$')
+TITLE_RE = re.compile(r'hotkey-overlay-title="([^"]*)"')
+
+
+# ─── Reading keybinds.kdl ──────────────────────────────────────────
+
+def read_binds():
+    """Return every bind in keybinds.kdl as a dict, grouped and named for the menu."""
+    binds = []
+    for line in KDL_FILE.read_text().splitlines():
+        if line.strip().startswith("//"):
+            continue
+        match = BIND_RE.match(line)
+        if not match:
+            continue
+        key, props, action = match.groups()
+        title = TITLE_RE.search(props)
+        if not title or key.lower().startswith("xf86"):  # skip media/volume keys
+            continue
+
+        title = title.group(1)
+        number = re.search(r"(\d)$", title)
+        lookup = re.sub(r"\d$", "{n}", title) if number else title
+        name = NAMES.get(lookup, NAMES.get(title, title))
+
+        keys = format_key(key)
+        if number and "1-9" in name:
+            keys = re.sub(r"\d$", "1-9", keys)
+
+        binds.append({
+            "name": name,
+            "keys": keys,
+            "group": group_for(action),
+            "action": action.rstrip(";").strip(),
+            "line": line.strip(),
+            "collapsed": bool(number and "1-9" in name),
+        })
+    return binds
+
+
+def format_key(key):
+    return "+".join(KEY_NAMES.get(part.lower(), part.lower()) for part in key.split("+"))
+
+
+def group_for(action):
+    if action.startswith(("spawn ", "spawn-sh ")):
+        return "noctalia" if '"noctalia"' in action else "main"
+    return "niri"
+
+
+def merge(binds):
+    """Combine binds that share a name into rows: {name: {"keys": [...], "binds": [...]}}."""
+    rows = {group: {} for group in GROUPS}
+    for bind in binds:
+        row = rows[bind["group"]].setdefault(bind["name"], {"keys": [], "binds": []})
+        if bind["keys"] not in row["keys"]:
+            row["keys"].append(bind["keys"])
+        row["binds"].append(bind)
+    return rows
+
+
+# ─── 1. Building keybinds.md ───────────────────────────────────────
+
+def build_markdown(rows):
+    all_rows = [row for group in rows.values() for row in group.items()]
+    name_width = max(len(name) for name, _ in all_rows)
+
+    widths = []
+    for _, row in all_rows:
+        for i, key in enumerate(row["keys"]):
+            if i == len(widths):
+                widths.append(0)
+            widths[i] = max(widths[i], len(key) + 2)  # +2 for the backticks
+
+    lines = []
+    for group in GROUPS:
+        if not rows[group]:
+            continue
+        lines.append(f"# -----{group}-----")
+        for name, row in rows[group].items():
+            keys = [f"`{key}`" for key in row["keys"]]
+            keys = [k if i == len(keys) - 1 else k.ljust(widths[i]) for i, k in enumerate(keys)]
+            lines.append(f"{name.ljust(name_width)}  " + "  or  ".join(keys))
+    return "\n".join(lines) + "\n"
+
+
+# ─── 2. Running the picked bind ────────────────────────────────────
+
+def niri_command(action):
+    """Turn a keybinds.kdl action like `spawn "kitty"` into a `niri msg action` command."""
+    name, *args = shlex.split(action)
+    command = ["niri", "msg", "action", name]
+    if args:
+        command += ["--", *args]
+    return command
+
+
+def run_later(command):
+    """Run a command after this window has closed, so it acts on the window you were in."""
+    shell = f"sleep 0.3; {shlex.join(command)}"
+    subprocess.Popen(["sh", "-c", shell], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def find_row(rows, name):
+    for group in rows.values():
+        if name in group:
+            return group[name]
+    return None
+
+
+# ─── 3. The menu and its preview ───────────────────────────────────
+
+def bat(text):
+    """Colour text with bat's markdown highlighting, the same colours as `bat keybinds.md`."""
+    if not shutil.which("bat"):
+        return text
+    return subprocess.run(
+        ["bat", "--color=always", "--style=plain", "--paging=never", "--language=md"],
+        input=text, stdout=subprocess.PIPE, text=True,
+    ).stdout
+
+
+def menu_lines(rows):
+    """The list shown in fzf: group separators and bind names only."""
+    lines = []
+    for group in GROUPS:
+        if rows[group]:
+            lines.append(f"# -----{group}-----")
+            lines += list(rows[group])
+    return bat("\n".join(lines) + "\n")
+
+
+def menu():
+    rows = merge(read_binds())
+    MD_FILE.write_text(build_markdown(rows))  # full cheatsheet, with keys, for `bat keybinds.md`
+
+    me = shlex.quote(str(Path(__file__).resolve()))
+    result = subprocess.run(
+        [
+            "fzf", "--ansi", "--reverse",
+            "--border=rounded", "--border-label= niri keybinds ",
+            "--prompt=  ", "--info=inline-right", "--no-scrollbar",
+            "--header=enter: run   esc: close",
+            "--preview", f"python3 {me} preview {{}}",
+            "--preview-window=down,6,wrap,border-top",
+        ],
+        input=menu_lines(rows),
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+
+    picked = result.stdout.strip()
+    if not picked or picked.startswith("#"):
+        return
+
+    row = find_row(rows, picked)
+    if not row:
+        return
+    bind = row["binds"][0]
+    if bind["collapsed"] or "niri-keybinds" in bind["action"]:
+        return  # "1-9" rows have no single action, and re-running this menu is pointless
+    run_later(niri_command(bind["action"]))
+
+
+def preview(name):
+    """Show the keys for the highlighted bind, one per line."""
+    row = find_row(merge(read_binds()), name.strip())
+    if not row:
+        return
+    # bat colours text in backticks as code; the backticks themselves are then removed
+    keys = [key.replace("super", SUPER_ICON) for key in row["keys"]]
+    coloured = bat("".join(f"`{key}`\n" for key in keys))
+    print(coloured.replace("`", ""), end="")
+
+
+# ─── 4. Toggle ─────────────────────────────────────────────────────
+
+def toggle():
+    output = subprocess.run(["niri", "msg", "--json", "windows"],
+                            stdout=subprocess.PIPE, text=True).stdout
+    open_windows = [w for w in json.loads(output or "[]") if w.get("app_id") == APP_ID]
+
+    if open_windows:
+        for window in open_windows:
+            subprocess.run(["niri", "msg", "action", "close-window", "--id", str(window["id"])])
+    else:
+        subprocess.Popen(
+            ["kitty", "--class", APP_ID, "-e", "python3", str(Path(__file__).resolve()), "menu"],
+            start_new_session=True,
+        )
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else "toggle"
+    if mode == "menu":
+        menu()
+    elif mode == "preview":
+        preview(" ".join(sys.argv[2:]))
+    else:
+        toggle()

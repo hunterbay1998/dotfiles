@@ -1,0 +1,191 @@
+NIRI KEYBINDS
+=============
+
+GENERAL
+-------
+Open the Noctalia launcher          = super + space
+Open the launcher in web-links mode = super + shift + space
+
+HELP
+----
+Show niri hotkey overlay        = super + shift + /
+Keybind cheatsheet (searchable) = super + /
+
+APPLICATIONS
+------------
+Open a Terminal: kitty          = super + enter
+Open File Manager: yazi         = super + e
+System update: update.py        = super + u
+System control menu: control.py = super + s
+Open File Manager: nautilus     = super + shift + e
+NordVPN menu (fzf)              = super + n
+
+SHELL
+-----
+Lock the Screen = super + alt + l
+Toggle the bar  = super + b
+
+KEYBOARD
+--------
+Toggle keyboard layout (US ANSI / UK ISO) = super + alt + space
+
+VOLUME
+------
+Volume up       = volume up key
+Volume down     = volume down key
+Mute audio      = mute key
+Mute microphone = mic mute key
+
+MEDIA
+-----
+Play / pause   = play key
+Stop playback  = stop key
+Previous track = previous key
+Next track     = next key
+
+BRIGHTNESS
+----------
+Brightness up   = brightness up key
+Brightness down = brightness down key
+
+WINDOWS
+-------
+Toggle overview = super + o
+Close window    = super + q
+
+FOCUS
+-----
+Focus column left                 = super + left / super + h
+Focus window below (or workspace) = super + down / super + j
+Focus window above (or workspace) = super + up / super + k
+Focus column right                = super + right / super + l
+Focus first column                = super + home
+Focus last column                 = super + end
+
+MOVE
+----
+Move column left                   = super + ctrl + left / super + ctrl + h
+Move window down (or to workspace) = super + ctrl + down
+Move window up (or to workspace)   = super + ctrl + up
+Move column right                  = super + ctrl + right / super + ctrl + l
+Move window down                   = super + ctrl + j
+Move window up                     = super + ctrl + k
+Move column to first               = super + ctrl + home
+Move column to last                = super + ctrl + end
+
+MONITORS
+--------
+Focus monitor left           = super + shift + left / super + shift + h
+Focus monitor below          = super + shift + down / super + shift + j
+Focus monitor above          = super + shift + up / super + shift + k
+Focus monitor right          = super + shift + right / super + shift + l
+Toggle laptop screen         = super + shift + m
+Move column to monitor left  = super + shift + ctrl + left / super + shift + ctrl + h
+Move column to monitor below = super + shift + ctrl + down / super + shift + ctrl + j
+Move column to monitor above = super + shift + ctrl + up / super + shift + ctrl + k
+Move column to monitor right = super + shift + ctrl + right / super + shift + ctrl + l
+
+WORKSPACES
+----------
+Focus workspace below          = super + page down
+Focus workspace above          = super + page up / super + i
+Move column to workspace below = super + ctrl + page down / super + ctrl + u
+Move column to workspace above = super + ctrl + page up / super + ctrl + i
+Move workspace down            = super + shift + page down / super + shift + u
+Move workspace up              = super + shift + page up / super + shift + i
+
+WORKSPACES BY NUMBER
+--------------------
+Go to workspace 1          = super + 1
+Go to workspace 2          = super + 2
+Go to workspace 3          = super + 3
+Go to workspace 4          = super + 4
+Go to workspace 5          = super + 5
+Go to workspace 6          = super + 6
+Go to workspace 7          = super + 7
+Go to workspace 8          = super + 8
+Go to workspace 9          = super + 9
+Move column to workspace 1 = super + ctrl + 1
+Move column to workspace 2 = super + ctrl + 2
+Move column to workspace 3 = super + ctrl + 3
+Move column to workspace 4 = super + ctrl + 4
+Move column to workspace 5 = super + ctrl + 5
+Move column to workspace 6 = super + ctrl + 6
+Move column to workspace 7 = super + ctrl + 7
+Move column to workspace 8 = super + ctrl + 8
+Move column to workspace 9 = super + ctrl + 9
+Move window to workspace 1 = super + shift + 1
+Move window to workspace 2 = super + shift + 2
+Move window to workspace 3 = super + shift + 3
+Move window to workspace 4 = super + shift + 4
+Move window to workspace 5 = super + shift + 5
+Move window to workspace 6 = super + shift + 6
+Move window to workspace 7 = super + shift + 7
+Move window to workspace 8 = super + shift + 8
+Move window to workspace 9 = super + shift + 9
+
+MOUSE WHEEL
+-----------
+Focus workspace below          = super + scroll down
+Focus workspace above          = super + scroll up
+Move column to workspace below = super + ctrl + scroll down
+Move column to workspace above = super + ctrl + scroll up
+Focus column right             = super + scroll right / super + shift + scroll down
+Focus column left              = super + scroll left / super + shift + scroll up
+Move column right              = super + ctrl + scroll right / super + ctrl + shift + scroll down
+Move column left               = super + ctrl + scroll left / super + ctrl + shift + scroll up
+
+STACKING
+--------
+Stack window into left column (or pop out)  = super + [
+Stack window into right column (or pop out) = super + ]
+Pull window on the right into this column   = super + ,
+Pop bottom window out of this column        = super + .
+
+SIZING
+------
+Cycle column width (1/3, 1/2, 2/3) = super + r
+Cycle column width backwards       = super + shift + r
+Cycle window height                = super + ctrl + shift + r
+Reset window height                = super + ctrl + r
+Maximize column                    = super + f
+Fullscreen window                  = super + shift + f
+Maximize window to screen edges    = super + m
+Expand column to fill free space   = super + ctrl + f
+Toggle tile gaps (0 / normal)      = super + g
+Center column                      = super + c
+Center visible columns             = super + ctrl + c
+Column narrower (10%)              = super + -
+Column wider (10%)                 = super + =
+Window shorter (10%)               = super + shift + -
+Window taller (10%)                = super + shift + =
+
+FLOATING AND TABS
+-----------------
+Toggle floating window               = super + v
+Switch focus between floating/tiling = super + shift + v
+Toggle tabbed column                 = super + w
+Next tab (wraps to first)            = super + tab
+Previous tab (wraps to last)         = super + shift + tab
+Focus tab 1                          = super + alt + 1
+Focus tab 2                          = super + alt + 2
+Focus tab 3                          = super + alt + 3
+Focus tab 4                          = super + alt + 4
+Focus tab 5                          = super + alt + 5
+Focus tab 6                          = super + alt + 6
+Focus tab 7                          = super + alt + 7
+Focus tab 8                          = super + alt + 8
+Focus tab 9                          = super + alt + 9
+
+SCREENSHOTS
+-----------
+Screenshot (select area) = print screen
+Screenshot whole screen  = ctrl + print screen
+Screenshot window        = alt + print screen
+
+SESSION
+-------
+Power Menu                  = super + esc
+Toggle app shortcut inhibit = super + shift + esc
+Quit niri                   = ctrl + alt + delete
+Turn off monitors           = super + shift + p

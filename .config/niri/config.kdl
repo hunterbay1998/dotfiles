@@ -62,7 +62,7 @@ output "DP-1" {
 //  LAYOUT
 // ───────────────────────────────────────────────────────────────
 layout {
-    gaps 0 // niri-gaps restore=15
+    gaps 20
     center-focused-column "never"
 
     preset-column-widths {
@@ -87,6 +87,17 @@ layout {
     struts {
     }
     default-column-display "normal"
+
+    // Tab bar shown on tabbed columns (Mod+W). Colors come from noctalia.kdl.
+    tab-indicator {
+        position "left"         // vertical bar; "right" also works
+        gap 6
+        width 4
+        length total-proportion=1.0
+        corner-radius 4
+        hide-when-single-tab
+        place-within-column
+    }
 }
 
 // ───────────────────────────────────────────────────────────────

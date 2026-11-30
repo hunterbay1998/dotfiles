@@ -2,7 +2,7 @@
 //  WINDOW RULES
 // ───────────────────────────────────────────────────────────────
 window-rule {
-    geometry-corner-radius 0 // niri-gaps restore=12
+    geometry-corner-radius 0
     clip-to-geometry true
 }
 
@@ -11,6 +11,7 @@ window-rule {
     match app-id="kitty"
     match app-id="yazi"
     match app-id="nvpn"
+    match app-id="keybinds"
     draw-border-with-background false
     background-effect {
         blur true
@@ -21,6 +22,38 @@ window-rule {
 window-rule {
     match app-id="kitty" title="^update\\.sh$"
     open-floating true
+}
+
+//update.py for kitty (Mod+U)
+window-rule {
+    match app-id="kitty" title="^update\\.py$"
+    open-floating true
+    default-column-width { fixed 800; }
+    default-window-height { fixed 500; }
+}
+
+//control.py for kitty (Mod+S)
+window-rule {
+    match app-id="kitty" title="^control\\.py$"
+    open-floating true
+    default-column-width { fixed 800; }
+    default-window-height { fixed 500; }
+}
+
+
+//keybinds search for kitty (Mod+Shift+/): floating, centred
+window-rule {
+    match app-id="keybinds"
+    open-floating true
+    default-column-width { fixed 400; }
+    default-window-height { fixed 500; }
+}
+
+window-rule {
+    match app-id="shelly"
+    open-floating true
+    default-column-width { fixed 700; }
+    default-window-height { fixed 400; }
 }
 
 //maximized apps

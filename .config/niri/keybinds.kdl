@@ -10,12 +10,14 @@ binds {
     Mod+Shift+SPACE hotkey-overlay-title="Open the launcher in web-links mode" { spawn "noctalia" "msg" "panel-toggle" "launcher" "/ "; }
 
   // ─── #"Help" ───────────────────────────────────────────────
-    Mod+Shift+Slash hotkey-overlay-title="Show niri hotkey overlay" { show-hotkey-overlay; }
+    Mod+Shift+Slash hotkey-overlay-title="Keybind search (fzf)" { spawn "python3" "/home/bailey/dotfiles/.config/niri/niri-keybinds" "toggle"; }
     Mod+Slash hotkey-overlay-title="Keybind cheatsheet (searchable)" { spawn "noctalia" "msg" "panel-toggle" "kenn/keybind-cheatsheet:cheatsheet"; }
 
     // ─── #"Applications" ───────────────────────────────────────
     Mod+RETURN hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
     Mod+E hotkey-overlay-title="Open File Manager: yazi" { spawn "kitty" "--class" "yazi" "-e" "yazi"; }
+    Mod+U hotkey-overlay-title="System update: update.py" { spawn "kitty" "-T" "update.py" "-e" "/home/bailey/dotfiles/scripts/python/update.py"; }
+    Mod+S hotkey-overlay-title="System control menu: control.py" { spawn "kitty" "-T" "control.py" "-e" "/home/bailey/dotfiles/scripts/python/control.py"; }
     Mod+Shift+E hotkey-overlay-title="Open File Manager: nautilus" { spawn "nautilus"; }
     Mod+N hotkey-overlay-title="NordVPN menu (fzf)" { spawn "kitty" "--class" "nvpn" "-e" "/home/bailey/.local/bin/nvpn"; }
 
@@ -99,7 +101,6 @@ binds {
     // ─── #"Workspaces" ─────────────────────────────────────────
     Mod+Page_Down hotkey-overlay-title="Focus workspace below"          { focus-workspace-down; }
     Mod+Page_Up hotkey-overlay-title="Focus workspace above"          { focus-workspace-up; }
-    Mod+U hotkey-overlay-title="Focus workspace below"          { focus-workspace-down; }
     Mod+I hotkey-overlay-title="Focus workspace above"          { focus-workspace-up; }
     Mod+Ctrl+Page_Down hotkey-overlay-title="Move column to workspace below" { move-column-to-workspace-down; }
     Mod+Ctrl+Page_Up hotkey-overlay-title="Move column to workspace above" { move-column-to-workspace-up; }
@@ -190,6 +191,18 @@ binds {
     Mod+V hotkey-overlay-title="Toggle floating window"                { toggle-window-floating; }
     Mod+Shift+V hotkey-overlay-title="Switch focus between floating/tiling" { switch-focus-between-floating-and-tiling; }
     Mod+W hotkey-overlay-title="Toggle tabbed column"                  { toggle-column-tabbed-display; }
+    Mod+Tab hotkey-overlay-title="Next tab (wraps to first)"           { focus-window-down-or-top; }
+    Mod+Shift+Tab hotkey-overlay-title="Previous tab (wraps to last)"  { focus-window-up-or-bottom; }
+
+    Mod+Alt+1 hotkey-overlay-title="Focus tab 1" { focus-window-in-column 1; }
+    Mod+Alt+2 hotkey-overlay-title="Focus tab 2" { focus-window-in-column 2; }
+    Mod+Alt+3 hotkey-overlay-title="Focus tab 3" { focus-window-in-column 3; }
+    Mod+Alt+4 hotkey-overlay-title="Focus tab 4" { focus-window-in-column 4; }
+    Mod+Alt+5 hotkey-overlay-title="Focus tab 5" { focus-window-in-column 5; }
+    Mod+Alt+6 hotkey-overlay-title="Focus tab 6" { focus-window-in-column 6; }
+    Mod+Alt+7 hotkey-overlay-title="Focus tab 7" { focus-window-in-column 7; }
+    Mod+Alt+8 hotkey-overlay-title="Focus tab 8" { focus-window-in-column 8; }
+    Mod+Alt+9 hotkey-overlay-title="Focus tab 9" { focus-window-in-column 9; }
 
     // ─── #"Screenshots" ────────────────────────────────────────
     Print hotkey-overlay-title="Screenshot (select area)" { screenshot; }

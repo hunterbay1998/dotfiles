@@ -7,5 +7,6 @@ x-scheme-handler/https=chromium.desktop
 x-scheme-handler/about=chromium.desktop
 x-scheme-handler/unknown=chromium.desktop
 x-scheme-handler/hydralauncher=hydralauncher.desktop
+x-scheme-handler/webcal=chromium.desktop
 
 [Added Associations]
