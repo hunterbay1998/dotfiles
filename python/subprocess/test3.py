@@ -1,6 +1,21 @@
-greeter = input("what is your name? ")
+import pygame
 
-if greeter == "beth":
-    print("hello beth")
-if greeter == "bailey":
-    print("hi bailey".capitalize)
+#pygame setup
+pygame.init()
+screen = pygame.display.set_mode((1280, 720))
+clock = pygame.time.Clock()
+running = True
+
+
+while running:
+    for bubba in pygame.event.get():
+        if bubba.type == pygame.QUIT:
+            running = False
+
+    screen.fill("green")
+
+    pygame.display.flip()
+
+    clock.tick(60)
+
+pygame.quit()

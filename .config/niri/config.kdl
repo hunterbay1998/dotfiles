@@ -62,7 +62,7 @@ output "DP-1" {
 //  LAYOUT
 // ───────────────────────────────────────────────────────────────
 layout {
-    gaps 20
+    gaps 0 // niri-gaps restore=20
     center-focused-column "never"
 
     preset-column-widths {
