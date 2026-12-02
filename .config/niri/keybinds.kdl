@@ -16,7 +16,7 @@ binds {
     // ─── #"Applications" ───────────────────────────────────────
     Mod+RETURN hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
     Mod+E hotkey-overlay-title="Open File Manager: yazi" { spawn "kitty" "--class" "yazi" "-e" "yazi"; }
-    Mod+U hotkey-overlay-title="System update: update.py" { spawn "kitty" "-T" "update.py" "-e" "/home/bailey/dotfiles/scripts/python/update.py"; }
+    Mod+U hotkey-overlay-title="Update / install packages: update.py" { spawn "kitty" "-T" "update.py" "-e" "/home/bailey/dotfiles/scripts/python/pages/update.py"; }
     Mod+S hotkey-overlay-title="System control menu: control.py" { spawn "kitty" "-T" "control.py" "-e" "/home/bailey/dotfiles/scripts/python/control.py"; }
     Mod+Shift+E hotkey-overlay-title="Open File Manager: nautilus" { spawn "nautilus"; }
     Mod+N hotkey-overlay-title="NordVPN menu (fzf)" { spawn "kitty" "--class" "nvpn" "-e" "/home/bailey/.local/bin/nvpn"; }

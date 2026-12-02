@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Updates: pacman, AUR (paru) and Flatpak, with snapshots.
+"""System: update (pacman, AUR, Flatpak, with snapshots) or install packages.
 
-Checks every source for pending updates first, then lets you pick which
+Update checks every source for pending updates first, then lets you pick which
 ones to run. The preview pane lists the pending packages for each source.
-
 Pick "Update all" to run every source, or pick sources individually.
 Keys:  Tab = select multiple   Ctrl-A = select all   Enter = update
+
+Install searches one source (Pacman, AUR or Flatpak) and installs what you pick.
+Keys:  Tab = pick several   Enter = install   Esc = back
 """
 import json
 import os
@@ -17,8 +19,10 @@ import time
 from functools import partial
 from pathlib import Path
 
+import packages  # reuse aur_names() (cached daily) and preview() from the Packages page
 import ui
 
+SELF = f"{sys.executable} {os.path.abspath(__file__)}"
 
 # Pending-update count, shown in the control menu's status header.
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "control" / "updates.json"
@@ -143,12 +147,91 @@ def pick(pending, tmp):
     return list(pending) if "all" in chosen else chosen
 
 
+# ---------- install ----------
+
+def list_pacman():
+    items = []
+    for l in run(["pacman", "-Sl"]):
+        repo, name, ver, *rest = l.split() + [""]
+        mark = "  [installed]" if rest[0] else ""
+        items.append(f"{repo}/{name}\t{repo + '/':<10} {name:<40} {ver}{mark}")
+    return items
+
+
+def list_aur():
+    installed = set(run(["pacman", "-Qq"]))
+    return [f"aur/{n}\t{n}{'  [installed]' if n in installed else ''}"
+            for n in packages.aur_names()]
+
+
+def list_flatpak():
+    installed = set(run(["flatpak", "list", "--app", "--columns=application"]))
+    items = []
+    for l in run(["flatpak", "remote-ls", "--app", "--columns=origin,application,name,version"]):
+        remote, app, name, ver = (l.split("\t") + ["", "", ""])[:4]
+        mark = "  [installed]" if app in installed else ""
+        items.append(f"flatpak/{remote}/{app}\t{name:<30} {ver:<14} {app}{mark}")
+    return items
+
+
+def install_pacman(keys):
+    return ui.run_interruptible(["sudo", "pacman", "-S", *keys]).returncode == 0
+
+
+def install_aur(keys):
+    names = [k.split("/", 1)[1] for k in keys]
+    return ui.run_interruptible(["paru", "-S", "--aur", *names]).returncode == 0
+
+
+def install_flatpak(keys):
+    by_remote = {}
+    for k in keys:
+        _, remote, app = k.split("/", 2)
+        by_remote.setdefault(remote, []).append(app)
+    return all([ui.run_interruptible(["flatpak", "install", r, *apps]).returncode == 0
+                for r, apps in by_remote.items()])
+
+
+# key: (label, binary needed, list fn, install fn)
+INSTALL = {
+    "pacman": ("Pacman", "pacman", list_pacman, install_pacman),
+    "aur": ("AUR", "paru", list_aur, install_aur),
+    "flatpak": ("Flatpak", "flatpak", list_flatpak, install_flatpak),
+}
+
+
+def preview(key):
+    if key.startswith("flatpak/"):
+        _, remote, app = key.split("/", 2)
+        subprocess.run(["flatpak", "remote-info", remote, app])
+    else:
+        packages.preview(key)  # repo/name → pacman -Si, aur/name → paru -Si --aur
+
+
+def install_menu():
+    available = {k: v for k, v in INSTALL.items() if shutil.which(v[1])}
+    while True:
+        _, src = ui.fzf([f"{k}\t{v[0]}" for k, v in available.items()], "Install",
+                        keyed=True, header="Enter: search · Esc: back")
+        if src is None:
+            return
+        label, _, listing, install = available[src]
+        print(f"Loading {label} packages…")
+        _, chosen = ui.fzf(listing(), f"Install ({label})", keyed=True, rank=True, multi=True,
+                           header="Type to search · Tab: pick several · Enter: install · Esc: back",
+                           preview=f"{SELF} --preview {{1}}", preview_window="right,50%,wrap")
+        if not chosen:
+            continue
+        header(f"Installing from {label}")
+        ok = install(chosen)
+        names = ", ".join(k.rsplit("/", 1)[1] for k in chosen)
+        notify("Installed" if ok else "Install failed", names)
+        input("\nPress Enter to go back…")
+
+
 # ---------- main ----------
 
-def main():
-    if not shutil.which("fzf"):
-        sys.exit("fzf not found in PATH")
-
+def update_menu():
     available = {k: v for k, v in SOURCES.items() if shutil.which(v[1])}
     print("Checking for updates…")
     pending = {k: v[2]() for k, v in available.items()}
@@ -181,8 +264,24 @@ def main():
     input("\nPress Enter to close…")
 
 
+def main():
+    if not shutil.which("fzf"):
+        sys.exit("fzf not found in PATH")
+    while True:
+        _, choice = ui.fzf(["update\tUpdate", "install\tInstall"], "System",
+                           keyed=True, header="Enter: open · Esc: quit")
+        if choice is None:
+            return
+        if choice == "update":
+            return update_menu()
+        install_menu()
+
+
 if __name__ == "__main__":
     try:
-        main()
+        if sys.argv[1:2] == ["--preview"]:
+            preview(sys.argv[2])
+        else:
+            main()
     except KeyboardInterrupt:
         print()

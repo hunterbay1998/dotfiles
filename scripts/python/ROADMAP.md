@@ -1,6 +1,6 @@
 # Control panel roadmap
 
-Each item is a script in this folder, so it shows up in the Mod+S menu automatically.
+Each item is a script in `pages/`, so it shows up in the Mod+S menu automatically.
 Shared code: `ui.py` (fzf wrapper, notify, confirm, Ctrl-C-safe runner) and
 `niricfg.py` (validated edits to the niri config). Both are non-executable on purpose,
 so they don't appear in the menu.
@@ -38,7 +38,6 @@ so they don't appear in the menu.
 - [ ] **groups in the control menu**: e.g. Network / Hardware / Look & feel / System, once the list gets long
 - [ ] **hotkeys into scripts**: `control.py sound` so niri can bind straight to one page
 - [ ] **cleanup in update**: orphaned packages (`pacman -Qdtq`), old package cache (needs pacman-contrib)
-- [ ] remove `cool-scripts/sound.sh`, `wifi.sh` and `server.sh` (replaced by sound.py, wifi.py, ssh.py)
 - [ ] install `gvfs-smb` to mount shares without sudo (samba.py could switch to `gio mount`)
 - [ ] **scenes**: one-pick presets (Gaming, Battery saver, Presenting) that change several settings at once
 - [ ] **Quickshell front end**: keep Python as the back end (`--rows` / `--press` as JSON on every page), draw the panel in QML

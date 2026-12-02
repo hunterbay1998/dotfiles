@@ -3,7 +3,7 @@
 import subprocess
 from pathlib import Path
 
-KEYBINDS_FILE = Path(__file__).parent / "niri-keybinds.txt"
+KEYBINDS_FILE = Path(__file__).resolve().parent.parent / "data" / "niri-keybinds.txt"
 
 BLUE = "\033[34m"
 YELLOW = "\033[33m"

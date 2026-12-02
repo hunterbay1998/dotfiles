@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """System control: one fzf menu for all your scripts.
 
-Every executable .py script in this folder shows up automatically, using the
+Every executable .py script in pages/ shows up automatically, using the
 first line of its docstring as the description. Add a new script here and it
 appears in the menu. When a script exits you land back in this menu
 (after a pause if it failed, so you can read the error).
@@ -11,18 +11,21 @@ Keys:  Enter = run   Esc = quit (or go back from a submenu)
 import ast
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import textwrap
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+SELF = Path(__file__).resolve()
+HERE = SELF.parent / "pages"  # every executable .py in here is a menu page
+sys.path.insert(0, str(HERE))  # ui.py lives beside the pages
+
 import ui
 from ui import fzf, run_interruptible
-
-HERE = Path(__file__).resolve().parent
-SELF = Path(__file__).resolve()
 
 # Power actions: label -> (command, needs confirmation)
 POWER = {
@@ -159,18 +162,15 @@ def main():
     while True:
         found = scripts()
         width = max((len(p.stem) for p in found), default=5) + 2
-        items = [f"{p.name}\t{p.stem:<{width}} {(docstring(p).splitlines() or [''])[0]}"
+        items = [f"{p.name}\t{p.stem.capitalize():<{width}} {(docstring(p).splitlines() or [''])[0]}"
                  for p in found]
-        items.append(f"__power\t{'power':<{width}} Lock, suspend, log out, reboot, shut down")
-        # every page's main settings, after the pages: type "night" to find the night light
-        for p in found:
-            items += [f"{p.name}|{label}\t  {p.stem:<{width}} › {label}" for label in search_labels(p)]
-        items += [f"__power|{label}\t  {'power':<{width}} › {label}" for label in POWER]
+        items.append(f"__power\t{'Power':<{width}} Lock, suspend, log out, reboot, shut down")
 
         status = status_line()
         _, choice = fzf(items, "Control", header=(f"{status}\n" if status else "")
-                        + "Type to search pages and settings · Enter: open · Esc: quit",
-                        preview=f"{sys.executable} {SELF} --preview {{1}}", keyed=True, rank=True)
+                        + "Type to search · Enter: open · Esc: quit",
+                        preview=f"{sys.executable} {SELF} --preview {{1}}", keyed=True, rank=True,
+                        height="100%", list_height=60)
         if choice is None:
             return
         page, _, label = choice.partition("|")
@@ -185,14 +185,59 @@ def main():
             input("\nPress Enter to return to the menu…")
 
 
+def reflow(text, width):
+    """Rewrap a docstring to the preview pane's width, breaking between words.
+    Plain lines are joined into paragraphs and refilled, indented lines keep their
+    indent, and a 'Keys:' block (plus its indented follow-on lines) gets one key per line."""
+    out, para = [], []
+
+    def flush():
+        if para:
+            out.append(textwrap.fill(" ".join(para), width))
+            para.clear()
+
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            flush()
+            out.append("")
+        elif line.startswith("Keys:"):
+            flush()
+            block = [line[5:]]
+            while i + 1 < len(lines) and lines[i + 1][:1].isspace() and lines[i + 1].strip():
+                i += 1
+                block.append(lines[i])
+            # "Enter  = x   Ctrl-D = y" → ["Enter = x", "Ctrl-D = y"]
+            joined = re.sub(r"\s+=\s+", " = ", "   ".join(b.strip() for b in block))
+            keys = re.split(r"\s{2,}", joined)
+            if out and out[-1]:
+                out.append("")  # blank line before the keys
+            out.append("Keys:")
+            out += [textwrap.fill(k, width, initial_indent="  ", subsequent_indent="    ")
+                    for k in keys if k]
+        elif line[:1].isspace():
+            flush()
+            indent = len(line) - len(line.lstrip())
+            out.append(textwrap.fill(line, width, subsequent_indent=" " * (indent + 2)))
+        else:
+            para.append(line.strip())
+        i += 1
+    flush()
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
+
+
 def preview(key):
+    width = max(int(os.environ.get("FZF_PREVIEW_COLUMNS", 60)) - 1, 20)
     page, _, label = key.partition("|")
     if page == "__power":
-        print("Lock, suspend, log out, reboot or shut down.\n\nLog out, reboot and shut down ask first.")
-        return
-    if label:
-        print(f"Opens {Path(page).stem} with '{label}' selected.\n")
-    print(docstring(HERE / page))
+        text = "Lock, suspend, log out, reboot or shut down.\n\nLog out, reboot and shut down ask first."
+    else:
+        text = docstring(HERE / page)
+        if label:
+            text = f"Opens {Path(page).stem} with '{label}' selected.\n\n{text}"
+    print(reflow(text, width))
 
 
 if __name__ == "__main__":

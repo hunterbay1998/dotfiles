@@ -8,11 +8,12 @@ import shutil
 import signal
 import subprocess
 
-FZF_BASE = ["--height", "60%", "--reverse", "--cycle", "--no-sort"]
+FZF_BASE = ["--reverse", "--cycle", "--no-sort"]
 
 
 def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wrap",
-        expect=None, multi=False, keyed=False, bind=None, timeout=None, rank=False):
+        expect=None, multi=False, keyed=False, bind=None, timeout=None, rank=False,
+        height="60%", list_height=None):
     """Show items in fzf.
 
     keyed:  items are 'key<TAB>label'; only the label is shown and the key is returned.
@@ -20,11 +21,15 @@ def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wra
     multi:  allow selecting several items; the choice is then a list.
     timeout: seconds before fzf is closed as if cancelled (used for "revert in 15s").
     rank:   best matches first while typing (the list keeps its order when the query is empty).
+    height: how much of the window fzf uses (the control menu uses "100%").
+    list_height: percent of the window the list may use, while the preview keeps
+            the full height (pads the space under the list with a blank footer).
 
     Returns (pressed, choice): pressed is the expect key used ("" for Enter),
     choice is the selected item. Returns (None, None) if cancelled.
     """
-    cmd = ["fzf", "--prompt", f"{prompt} > ", *(a for a in FZF_BASE if not (rank and a == "--no-sort"))]
+    cmd = ["fzf", "--prompt", f"{prompt} > ", "--height", height,
+           *(a for a in FZF_BASE if not (rank and a == "--no-sort"))]
     # control.py's search opens a page with CONTROL_QUERY set: type it into the page's
     # first menu so the setting you searched for is already picked out. Popped, so
     # submenus (and preview commands) don't inherit it.
@@ -43,6 +48,11 @@ def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wra
         cmd += ["--bind", b]
     if preview:
         cmd += ["--preview", preview, "--preview-window", preview_window]
+    if list_height:
+        rows = shutil.get_terminal_size().lines
+        pad = rows - rows * list_height // 100
+        if pad > 0:
+            cmd += ["--footer", "\n".join([" "] * pad), "--footer-border", "none"]
 
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     try:
