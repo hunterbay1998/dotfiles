@@ -8,5 +8,16 @@ x-scheme-handler/about=chromium.desktop
 x-scheme-handler/unknown=chromium.desktop
 x-scheme-handler/hydralauncher=hydralauncher.desktop
 x-scheme-handler/webcal=chromium.desktop
+inode/directory=org.gnome.Nautilus.desktop
+text/plain=nvim.desktop
+text/markdown=nvim.desktop
+application/x-shellscript=nvim.desktop
+text/x-python=nvim.desktop
+application/json=nvim.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/quicktime=mpv.desktop
+video/x-msvideo=mpv.desktop
 
 [Added Associations]

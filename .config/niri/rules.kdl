@@ -105,3 +105,11 @@ window-rule {
     default-column-width { fixed 760; }
     default-window-height { fixed 460; }
 }
+
+// Noctalia panels/bar: blur the real windows behind them, not just the wallpaper
+layer-rule {
+    match namespace="^noctalia-"
+    background-effect {
+        xray false
+    }
+}
