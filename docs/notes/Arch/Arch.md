@@ -21,3 +21,4 @@
 - [[sddm]]
 - [[kernel]]
 - [[rsync]]
+- [[claude-dropdown]]

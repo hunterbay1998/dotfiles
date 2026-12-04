@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Standalone take on omarchy-update for plain Arch.
+
+Usage: sys-update [-y]
+Needs: pacman-contrib (for paccache). Optional: yay, snapper.
+"""
+
+import os
+import platform
+import sys
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from common import ask, has, heading, output, run, sudo_keepalive, warn
+
+auto_yes = "-y" in sys.argv[1:]
+
+if not auto_yes and not ask("Update system now?", default=True):
+    sys.exit(0)
+
+sudo_keepalive()
+
+# Prune the package cache first, keeping 2 versions for downgrades
+if has("paccache"):
+    heading("Prune package cache")
+    if run(["sudo", "paccache", "-rk2"], check=False) != 0:
+        warn("Could not prune the package cache.")
+
+# Snapshot if snapper is set up for root
+if has("snapper") and "root" in output(["sudo", "snapper", "list-configs"]):
+    heading("Create snapshot")
+    if run(["sudo", "snapper", "-c", "root", "create", "-d", "sys-update"], check=False) != 0:
+        warn("Continuing without a snapshot.")
+
+# Keyring first so new maintainer keys are trusted, then the full upgrade
+heading("Update signing keys")
+run(["sudo", "pacman", "-Sy", "--needed", "--noconfirm", "archlinux-keyring"])
+
+heading("Update system packages")
+run(["sudo", "pacman", "-Su", "--noconfirm"])
+
+# AUR packages build against the upgraded system, so they go after it
+if has("yay") and output(["pacman", "-Qqm"]):
+    heading("Update AUR packages")
+    run(["yay", "-Sua", "--noconfirm", "--cleanafter"])
+
+# Orphans: list them and ask (never removed automatically with -y)
+orphans = output(["pacman", "-Qtdq"])
+if orphans:
+    heading("Orphan packages")
+    for name in orphans:
+        print(f"  {name}")
+    if not auto_yes and ask(f"Remove {len(orphans)} orphan(s)?"):
+        run(["sudo", "pacman", "-Rns", "--noconfirm", *orphans], check=False)
+
+# Leftover config files from upgrades
+if has("pacdiff") and output(["pacdiff", "-o"]):
+    warn(".pacnew files found; review with: sudo DIFFPROG='nvim -d' pacdiff")
+
+# Reboot hint if the running kernel's modules were replaced
+if not os.path.isdir(f"/usr/lib/modules/{platform.release()}"):
+    warn("Kernel was updated. Reboot to use it.")
+    if not auto_yes and ask("Reboot now?"):
+        run(["systemctl", "reboot"])
+
+heading("Update complete")

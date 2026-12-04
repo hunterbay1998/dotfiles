@@ -1,0 +1,1 @@
+/home/bailey/.config/nvim/lua/plugins/../../../../.local/state/omarchy/current/theme/neovim.lua
