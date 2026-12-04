@@ -32,6 +32,14 @@ window-rule {
     default-window-height { fixed 500; }
 }
 
+// Noctalia settings panel
+window-rule {
+    match app-id=r#"^dev\.noctalia\.Noctalia$"# title="^Noctalia Settings$"
+    default-column-width { proportion 0.7; }
+    default-window-height { proportion 0.9; }
+    open-floating false
+}
+
 //control.py for kitty (Mod+S)
 window-rule {
     match app-id="kitty" title="^control\\.py$"

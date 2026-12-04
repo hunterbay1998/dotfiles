@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "python/subprocess.md",
+                "file": "Arch/Arch.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "subprocess"
+              "title": "Arch"
             }
           }
         ]
@@ -186,8 +186,19 @@
   },
   "active": "fc11f60b5d727523",
   "lastOpenFiles": [
-    "python/Untitled.md",
+    "Arch/bluetooth.md",
+    "Arch/kernel.md",
+    "Arch/mounting.md",
+    "Arch/plymouth.md",
+    "Arch/shell.md",
+    "Arch/yay.md",
+    "python/functions.md",
+    "python/automate.md",
+    "markdown.md",
     "python/subprocess.md",
+    "python/note.md",
+    "python/operators.md",
+    "python/Untitled.md",
     "Untitled.md",
     "python",
     "~/Documents/python_scripts.md",
@@ -199,7 +210,6 @@
     "Arch/ssh.md",
     "Arch/sshfs.md.tmp.6369.f6b6c01ca7bd",
     "Python/Functions.md",
-    "Arch/bluetooth.md",
     "Arch/Arch.md",
     "Python/Lists.md",
     "Python/Lists.md.tmp.22687.8c1854fd36e6",
@@ -212,16 +222,6 @@
     "Arch/sshfs.md",
     "Bash/patterns.md",
     "Bash/Bash.md",
-    "Bash/functions.md",
-    "Arch/rsync.md",
-    "Arch/permissions.md",
-    "Arch/systemd.md",
-    "Arch/sed.md",
-    "Arch/partitioning.md",
-    "Arch/fstab.md",
-    "AGS/widgets/workspaces.md",
-    "AGS/tier-2.md",
-    "AGS/tier-3.md",
     "Untitled 1.canvas",
     "Untitled.canvas"
   ]

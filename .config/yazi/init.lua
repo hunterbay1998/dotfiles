@@ -5,4 +5,5 @@ require("git"):setup {
 }
 
 -- full-border.yazi: draw a border around all three panes
-require("full-border"):setup()
+--require("full-border"):setup()
+

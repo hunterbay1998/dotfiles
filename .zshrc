@@ -87,7 +87,6 @@ if command -v eza >/dev/null; then
   alias ll='eza --icons=auto --group-directories-first -lah --git'
   alias lt='eza --icons=auto --tree --level=2'
 fi
-#command -v zoxide >/dev/null && alias cd='z'   # z is a superset of cd
 command -v dust  >/dev/null && alias du='dust'
 command -v duf   >/dev/null && alias df='duf'
 command -v btop  >/dev/null && alias top='btop'
@@ -109,7 +108,7 @@ alias ...='cd ../..'
 alias py='python'
 alias reloadzsh="exec zsh"         # fresh shell; `source ~/.zshrc` would load plugins twice
 alias zshgo="$EDITOR ~/.zshrc"
-command -v fastfetch >/dev/null && alias ff='fastfetch'
+#command -v fastfetch >/dev/null && alias ff='fastfetch'
 command -v yazi >/dev/null && alias suyazi='sudo -E yazi'
 command -v rsync >/dev/null && alias rsync='rsync -av --info=progress2'
 [[ -f ~/dotfiles/.config/nvim/KEYBINDINGS.md ]] && \
@@ -135,7 +134,7 @@ _vf_widget() {
 zle -N _vf_widget    # register the function as a key-bindable widget
 bindkey '^F' _vf_widget
 
-command -v zoxide >/dev/null && eval "$(zoxide init zsh)"   # `z <fragment>` to jump
+command -v zoxide >/dev/null && eval "$(zoxide init zsh --cmd cd)"   # `cd <fragment>` to jump
 
 # ─── Prompt ───────────────────────────────────────────────────────────────────
 _zsh_plugin ~/.local/share/powerlevel10k/powerlevel10k.zsh-theme
