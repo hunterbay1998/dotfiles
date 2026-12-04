@@ -1,0 +1,15 @@
+# ~/.bashrc
+
+# If not running interactively, don't do anything else
+[[ $- != *i* ]] && return
+
+# Shell setup lives in ~/.config/bash (adapted from Omarchy)
+BASH_CONFIG="$HOME/.config/bash"
+source "$BASH_CONFIG/envs"
+source "$BASH_CONFIG/shell"
+source "$BASH_CONFIG/aliases"
+for f in "$BASH_CONFIG"/fns/*; do source "$f"; done
+source "$BASH_CONFIG/init"
+bind -f "$BASH_CONFIG/inputrc"
+
+# Add your own exports, aliases, and functions below.
