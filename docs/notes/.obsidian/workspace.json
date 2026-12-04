@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "python/subprocess.md",
+                "file": "Arch/sshfs.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "subprocess"
+              "title": "sshfs"
             }
           }
         ]
@@ -186,8 +186,13 @@
   },
   "active": "fc11f60b5d727523",
   "lastOpenFiles": [
-    "python/Untitled.md",
+    "Arch/sshfs.md.tmp.14533.95084b205ecd",
+    "Arch/claude-dropdown.md",
+    "Arch/ssh.md",
+    "Arch/sshfs.md",
+    "Arch/packages.md",
     "python/subprocess.md",
+    "python/Untitled.md",
     "Untitled.md",
     "python",
     "~/Documents/python_scripts.md",
@@ -196,7 +201,6 @@
     "Untitled 1.base",
     "python",
     "Untitled.base",
-    "Arch/ssh.md",
     "Arch/sshfs.md.tmp.6369.f6b6c01ca7bd",
     "Python/Functions.md",
     "Arch/bluetooth.md",
@@ -209,7 +213,6 @@
     "Bash/conditionals.md",
     "Bash/loops.md",
     "Arch/sddm.md",
-    "Arch/sshfs.md",
     "Bash/patterns.md",
     "Bash/Bash.md",
     "Bash/functions.md",
@@ -219,9 +222,6 @@
     "Arch/sed.md",
     "Arch/partitioning.md",
     "Arch/fstab.md",
-    "AGS/widgets/workspaces.md",
-    "AGS/tier-2.md",
-    "AGS/tier-3.md",
     "Untitled 1.canvas",
     "Untitled.canvas"
   ]
