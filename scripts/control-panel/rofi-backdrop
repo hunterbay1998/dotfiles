@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""The frosted-glass blur behind every rofi menu.
+
+An invisible full-screen layer that niri blurs (the control-backdrop rule in
+.config/niri/rules.kdl); rofi itself isn't blurred. The control panel keeps it
+up while one menu's window is swapped for the next, so the blur never drops or
+changes strength in between. rofi-glass puts it behind other rofi menus.
+
+    rofi-backdrop              run it, hidden (niri starts it at login)
+    rofi-backdrop show         show it, and wait until it's on screen
+                               (starts it first if it isn't running)
+    rofi-backdrop hide
+
+It stays running, hidden, so showing it takes a frame instead of the ~200 ms
+Python and GTK need to start. Commands arrive through a fifo:
+$XDG_RUNTIME_DIR/control-backdrop.fifo. It sits in the Top layer, always below
+rofi (Overlay), and never takes the keyboard.
+"""
+import json
+import os
+import stat
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+FIFO = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "control-backdrop.fifo"
+
+
+# ---------- commands (no GTK needed, so these start fast) ----------
+
+def send(word):
+    """Tell the running backdrop something. False if it isn't running."""
+    try:
+        fd = os.open(FIFO, os.O_WRONLY | os.O_NONBLOCK)  # fails when nobody is reading
+    except OSError:
+        return False
+    try:
+        os.write(fd, word.encode() + b"\n")
+    finally:
+        os.close(fd)
+    return True
+
+
+def wait_until_shown(limit=0.6):
+    """Wait until niri has it on screen, plus a couple of frames for it to draw."""
+    end = time.monotonic() + limit
+    while time.monotonic() < end:
+        try:
+            out = subprocess.run(["niri", "msg", "--json", "layers"], capture_output=True,
+                                 text=True, timeout=1).stdout
+            if any(l.get("namespace") == "control-backdrop" for l in json.loads(out or "[]")):
+                time.sleep(0.012)
+                return
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            return
+        time.sleep(0.01)
+
+
+def show():
+    if not send("show"):  # not running yet: start it, already showing
+        subprocess.Popen([sys.executable, __file__, "--show"], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    wait_until_shown()
+
+
+if sys.argv[1:2] == ["show"]:
+    show()
+    sys.exit(0)
+if sys.argv[1:2] == ["hide"]:
+    send("hide")
+    sys.exit(0)
+
+
+# ---------- the layer itself ----------
+
+# one copy only: if something is already reading the fifo, that's the backdrop
+try:
+    os.close(os.open(FIFO, os.O_WRONLY | os.O_NONBLOCK))
+    if "--show" in sys.argv:
+        send("show")
+    sys.exit(0)
+except FileNotFoundError:
+    os.mkfifo(FIFO)
+except OSError:  # exists, nobody reading: left over from before
+    if not stat.S_ISFIFO(FIFO.stat().st_mode):
+        FIFO.unlink()
+        os.mkfifo(FIFO)
+
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("GtkLayerShell", "0.1")
+from gi.repository import GLib, Gtk, GtkLayerShell  # noqa: E402
+
+win = Gtk.Window()
+win.set_app_paintable(True)
+visual = win.get_screen().get_rgba_visual()
+if visual:
+    win.set_visual(visual)
+css = Gtk.CssProvider()
+css.load_from_data(b"window { background-color: transparent; }")
+Gtk.StyleContext.add_provider_for_screen(win.get_screen(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+GtkLayerShell.init_for_window(win)
+GtkLayerShell.set_namespace(win, "control-backdrop")
+GtkLayerShell.set_layer(win, GtkLayerShell.Layer.TOP)
+GtkLayerShell.set_keyboard_mode(win, GtkLayerShell.KeyboardMode.NONE)
+for edge in (GtkLayerShell.Edge.TOP, GtkLayerShell.Edge.BOTTOM,
+             GtkLayerShell.Edge.LEFT, GtkLayerShell.Edge.RIGHT):
+    GtkLayerShell.set_anchor(win, edge, True)
+
+
+def later(action):
+    """Run action once the fifo callback has returned: showing the window from
+    inside it deadlocks GTK (the main loop stops for good)."""
+    GLib.idle_add(lambda: action() and False)
+
+
+def command(fd, _condition):
+    for word in os.read(fd, 4096).decode().split():
+        if word == "show":
+            later(win.show_all)
+        elif word == "hide":
+            later(win.hide)
+        elif word == "quit":
+            later(Gtk.main_quit)
+    return True
+
+
+fd = os.open(FIFO, os.O_RDWR | os.O_NONBLOCK)  # read+write: never sees end-of-file
+GLib.io_add_watch(fd, GLib.PRIORITY_DEFAULT, GLib.IO_IN, command)
+if "--show" in sys.argv:
+    win.show_all()
+Gtk.main()

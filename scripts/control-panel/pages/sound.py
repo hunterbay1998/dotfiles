@@ -84,21 +84,25 @@ def step(v, direction):
 
 def main_rows():
     out, mic = default("sink"), default("source")
-    rows = []
+    rows = []  # (key, text for fzf/rofi, the Quickshell menu's slider/switch or "")
     if out:
         v = volume(out)
-        rows += [("out-vol", f"Output volume  {bar(v)} {v:>3}%{'  (muted)' if out['mute'] else ''}"),
-                 ("out-mute", "Unmute output" if out["mute"] else "Mute output")]
+        rows += [("out-vol", f"Output volume  {bar(v)} {v:>3}%{'  (muted)' if out['mute'] else ''}",
+                  ui.slider("Output volume", min(v, ARROW_MAX), 0, ARROW_MAX, STEP, f"{v}%")),
+                 ("out-mute", "Unmute output" if out["mute"] else "Mute output",
+                  ui.switch("Mute output", out["mute"]))]
     rows += [("out-dev", f"Output device  → {device_label(out) if out else 'none'}")]
     if mic:
         v = volume(mic)
-        rows += [("in-vol", f"Mic volume     {bar(v)} {v:>3}%{'  (muted)' if mic['mute'] else ''}"),
-                 ("in-mute", "Unmute mic" if mic["mute"] else "Mute mic")]
+        rows += [("in-vol", f"Mic volume     {bar(v)} {v:>3}%{'  (muted)' if mic['mute'] else ''}",
+                  ui.slider("Mic volume", min(v, ARROW_MAX), 0, ARROW_MAX, STEP, f"{v}%")),
+                 ("in-mute", "Unmute mic" if mic["mute"] else "Mute mic",
+                  ui.switch("Mute mic", mic["mute"]))]
     rows += [("in-dev", f"Input device   → {device_label(mic) if mic else 'none'}")]
     n = len(pactl_json("sink-inputs"))
     rows += [("apps", f"App volumes…   ({n} playing)" if n else "App volumes…   (nothing playing)"),
              ("profiles", "Device profiles…  (HDMI audio, Bluetooth headset mode)")]
-    return [f"{k}\t{label}" for k, label in rows]
+    return [f"{k}\t{label}{extra[0] if extra else ''}" for k, label, *extra in rows]
 
 
 def app_rows():
@@ -108,20 +112,25 @@ def app_rows():
         name = props.get("application.name") or props.get("node.name") or "?"
         v = volume(a)
         rows.append(f"{a['index']}\t{name[:24]:<24} {bar(v)} {v:>3}%"
-                    f"{'  (muted)' if a['mute'] else ''}  {props.get('media.name', '')[:40]}")
+                    f"{'  (muted)' if a['mute'] else ''}  {props.get('media.name', '')[:40]}"
+                    + ui.slider(name[:24], min(v, ARROW_MAX), 0, ARROW_MAX, STEP,
+                                f"{v}%" + (" muted" if a["mute"] else "")))
     return rows
 
 
 # ---------- in-place actions (run by fzf key bindings) ----------
 
 def do(action, key):
-    """action: left / right / toggle. key: a main-menu row key or an app's index."""
+    """action: left / right / toggle / set (a slider dragged to $CONTROL_VALUE).
+    key: a main-menu row key or an app's index."""
     if key.isdigit():  # an app (sink input)
         app = next((a for a in pactl_json("sink-inputs") if str(a["index"]) == key), None)
         if not app:
             return
         if action == "toggle":
             pactl("set-sink-input-mute", key, "toggle")
+        elif action == "set":
+            set_volume("sink-input", key, round(ui.control_value()))
         else:
             set_volume("sink-input", key, step(volume(app), action))
         return
@@ -131,6 +140,8 @@ def do(action, key):
         return
     if action == "toggle":
         pactl(f"set-{kind}-mute", dev["name"], "toggle")
+    elif key.endswith("-vol") and action == "set":
+        set_volume(kind, dev["name"], round(ui.control_value()))
     elif key.endswith("-vol"):
         set_volume(kind, dev["name"], step(volume(dev), action))
 
@@ -140,7 +151,8 @@ def binds(rows, *, enter_in_place):
     enter_in_place: row keys where Enter also acts in place instead of closing fzf."""
     reload = f"reload({SELF} --rows {rows})"
     b = [f"left:execute-silent({SELF} --do left {{1}})+{reload}",
-         f"right:execute-silent({SELF} --do right {{1}})+{reload}"]
+         f"right:execute-silent({SELF} --do right {{1}})+{reload}",
+         f"set:execute-silent({SELF} --do set {{1}})+{reload}"]  # sliders (Quickshell)
     if enter_in_place == "all":
         b.append(f"enter:execute-silent({SELF} --do toggle {{1}})+{reload}")
     elif enter_in_place:

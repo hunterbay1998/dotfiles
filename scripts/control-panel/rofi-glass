@@ -1,0 +1,10 @@
+#!/bin/sh
+# rofi with the frosted-glass blur behind it. niri doesn't blur rofi itself (so the
+# control panel can swap menus without the blur changing); rofi-backdrop does.
+# Usage: rofi-glass <rofi arguments>     (Super+Space: rofi-glass -show drun …)
+here=$(dirname "$(readlink -f "$0")")
+"$here/rofi-backdrop" show
+rofi "$@"
+status=$?
+"$here/rofi-backdrop" hide
+exit $status

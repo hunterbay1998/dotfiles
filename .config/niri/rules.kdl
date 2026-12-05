@@ -127,10 +127,22 @@ layer-rule {
     place-within-backdrop true
 }
 
-// Rofi menus (Mod+U): frosted glass like the noctalia bar
+// Quickshell version of the control panel menus (scripts/control-panel/quickshell):
+// one full-screen layer, blurred, with the menu box drawn in the middle
 layer-rule {
-    match namespace="^rofi$"
-    geometry-corner-radius 8
+    match namespace="^control-qs$"
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+// Frosted glass behind rofi menus, like the noctalia bar. The blur comes from an
+// invisible layer (scripts/control-panel/rofi-backdrop), not from rofi itself, so the
+// control panel can swap one menu's window for the next without the blur changing.
+// Plain `rofi` has no blur; run it as rofi-glass (Super+Space does).
+layer-rule {
+    match namespace="^control-backdrop$"
     background-effect {
         blur true
         xray false

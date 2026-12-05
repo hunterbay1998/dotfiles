@@ -6,20 +6,25 @@
 //                         and in niri's hotkey overlay (Mod+Shift+/).
 binds {
 
-    Mod+SPACE hotkey-overlay-title="App launcher (rofi, with icons)" { spawn "rofi" "-show" "drun" "-show-icons" "-theme-str" "window { width: 44ch; }"; }
-    Mod+Shift+SPACE hotkey-overlay-title="Web links (rofi)" { spawn "python3" "/home/bailey/dotfiles/scripts/control-panel/pages/weblinks.py" "--rofi"; }
 
   // ─── #"Help" ───────────────────────────────────────────────
-    Mod+Shift+Slash hotkey-overlay-title="Keybind search (rofi)" { spawn "python3" "/home/bailey/dotfiles/scripts/control-panel/pages/keybinds.py" "--rofi"; }
     Mod+Slash hotkey-overlay-title="Keybind cheatsheet (searchable)" { spawn "noctalia" "msg" "panel-toggle" "kenn/keybind-cheatsheet:cheatsheet"; }
 
     // ─── #"Applications" ───────────────────────────────────────
     Mod+RETURN hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
     Mod+E hotkey-overlay-title="Open File Manager: yazi" { spawn "kitty" "--class" "yazi" "-e" "yazi"; }
-    Mod+U hotkey-overlay-title="Update / install packages (rofi): update.py" { spawn "python3" "/home/bailey/dotfiles/scripts/control-panel/pages/update.py" "--rofi"; }
-    Mod+S hotkey-overlay-title="System control menu (rofi): control.py" { spawn "python3" "/home/bailey/dotfiles/scripts/control-panel/control.py" "--rofi"; }
     Mod+Shift+E hotkey-overlay-title="Open File Manager: nautilus" { spawn "nautilus"; }
-    Mod+N hotkey-overlay-title="NordVPN menu (rofi): nvpn.py" { spawn "python3" "/home/bailey/dotfiles/scripts/control-panel/pages/nvpn.py" "--rofi"; }
+
+    // Menus in Quickshell (scripts/control-panel/quickshell): one window that resizes
+    // itself between menus. The rofi versions still work: run a page with --rofi
+    // without CONTROL_FRONTEND set, or rofi-glass for the app launcher.
+    Mod+S hotkey-overlay-title="Control menu (Quickshell)" { spawn "env" "CONTROL_FRONTEND=quickshell" "python3" "/home/bailey/dotfiles/scripts/control-panel/control.py" "--rofi"; }
+    Mod+U hotkey-overlay-title="Updates (Quickshell)" { spawn "env" "CONTROL_FRONTEND=quickshell" "python3" "/home/bailey/dotfiles/scripts/control-panel/pages/update.py" "--rofi"; }
+    Mod+N hotkey-overlay-title="NordVPN (Quickshell)" { spawn "env" "CONTROL_FRONTEND=quickshell" "python3" "/home/bailey/dotfiles/scripts/control-panel/pages/nvpn.py" "--rofi"; }
+    Mod+Shift+Slash hotkey-overlay-title="Keybind search (Quickshell)" { spawn "env" "CONTROL_FRONTEND=quickshell" "python3" "/home/bailey/dotfiles/scripts/control-panel/pages/keybinds.py" "--rofi"; }
+    Mod+Escape hotkey-overlay-title="Power menu (Quickshell)" { spawn "env" "CONTROL_FRONTEND=quickshell" "python3" "/home/bailey/dotfiles/scripts/control-panel/control.py" "--power"; }
+    Mod+SPACE hotkey-overlay-title="App launcher (Quickshell)" { spawn "qs" "-p" "/home/bailey/dotfiles/scripts/control-panel/quickshell" "ipc" "call" "control" "apps"; }
+    Mod+Shift+SPACE hotkey-overlay-title="Web links (Quickshell)" { spawn "env" "CONTROL_FRONTEND=quickshell" "python3" "/home/bailey/dotfiles/scripts/control-panel/pages/weblinks.py" "--rofi"; }
 
     // ─── #"Shell" ──────────────────────────────────────────────
     Super+Alt+L hotkey-overlay-title="Lock the Screen" { spawn "noctalia" "msg" "session" "lock"; }
@@ -210,7 +215,6 @@ binds {
     Alt+Print hotkey-overlay-title="Screenshot window"        { screenshot-window; }
 
     // ─── #"Session" ────────────────────────────────────────────
-    Mod+Escape hotkey-overlay-title="Power Menu" { spawn "python3" "/home/bailey/dotfiles/scripts/control-panel/control.py" "--power"; }
     Mod+Shift+Escape hotkey-overlay-title="Toggle app shortcut inhibit" allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
     Ctrl+Alt+Delete hotkey-overlay-title="Quit niri"         { quit; }
     Mod+Shift+P hotkey-overlay-title="Turn off monitors" { power-off-monitors; }

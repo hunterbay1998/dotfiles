@@ -6,6 +6,7 @@ instead, with a terminal only when a command needs one. See rofi_mode.py.
 Not executable on purpose, so control.py doesn't list it in the menu.
 Import it from a script in this folder with:  from ui import fzf, notify
 """
+import json
 import os
 import shutil
 import signal
@@ -50,6 +51,7 @@ def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wra
         return rofi_mode.menu(items, prompt, mesg=header, multi=multi, keyed=keyed,
                               expect=expect, query=os.environ.pop("CONTROL_QUERY", ""),
                               bind=bind, preview=preview, timeout=timeout)
+    bind = [b for b in bind or [] if not b.startswith("set:")]  # set: only the Quickshell menu has
     cmd = ["fzf", "--prompt", f"{prompt} > ", "--height", height,
            *(a for a in FZF_BASE if not (rank and a == "--no-sort"))]
     # control.py's search opens a page with CONTROL_QUERY set: type it into the page's
@@ -109,6 +111,25 @@ def close_all():
     """Leave the page and, inside control.py's rofi menu, close that menu too
     (e.g. after opening something in another window)."""
     sys.exit(CLOSE if EMBEDDED else 0)
+
+
+def slider(label, value, lo=0, hi=100, step=1, text=None):
+    """Add to a keyed row ('key\tlabel' + ui.slider(...)) to draw it as a slider
+    in the Quickshell menu; fzf and rofi just show the row's text as before.
+    Dragging it runs the menu's "set:" binding with the value in $CONTROL_VALUE."""
+    return "\t" + json.dumps({"label": label, "slider": [value, lo, hi, step],
+                              "text": str(value) if text is None else text})
+
+
+def switch(label, on):
+    """Add to a keyed row to draw it as an on/off switch in the Quickshell menu.
+    Clicking it does what Enter does on that row."""
+    return "\t" + json.dumps({"label": label, "switch": bool(on)})
+
+
+def control_value():
+    """The value a slider was dragged to (inside a "set:" binding's command)."""
+    return float(os.environ.get("CONTROL_VALUE", "0"))
 
 
 def quick_notify(app, icon, title):

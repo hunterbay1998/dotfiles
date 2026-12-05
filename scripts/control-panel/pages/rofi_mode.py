@@ -20,6 +20,10 @@ switched on by ui.py, so the pages themselves hardly need changing:
 The rofi window only closes when something else needs the keyboard: a kitty
 window, a password box, or a menu with a time limit (display's auto-revert).
 
+Quickshell instead of rofi: set CONTROL_FRONTEND=quickshell (the Super+Alt keys
+do) and the same menus show in ../quickshell/ instead: one window that stays open
+and resizes itself between menus. Everything else above works the same.
+
 Not executable on purpose, so control.py doesn't list it as a page.
 """
 import atexit
@@ -32,10 +36,12 @@ import re
 import select
 import shlex
 import shutil
+import signal
 import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unicodedata
 from functools import lru_cache
@@ -45,6 +51,11 @@ from pathlib import Path
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b_G[^\x1b]*\x1b\\")
 ASKPASS = Path(__file__).resolve().parent.parent / "rofi-askpass"
 CLIENT = Path(__file__).resolve().parent.parent / "rofi-client"
+BACKDROP = Path(__file__).resolve().parent.parent / "rofi-backdrop"  # keeps the blur on between windows
+BACKDROP_FIFO = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "control-backdrop.fifo"
+QUICKSHELL = os.environ.get("CONTROL_FRONTEND") == "quickshell"  # menus in Quickshell, not rofi
+QS_CONFIG = Path(__file__).resolve().parent.parent / "quickshell"
+QS_SOCK = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "control-qs.sock"
 DETAILS_KEY = "ctrl-i"
 BLANK_ROW = "\u2800"  # an invisible row: rofi script mode closes on an empty list
 MIN_WIDTH = 24        # narrowest window, in characters
@@ -190,11 +201,18 @@ def _run_actions(spec, line, state):
     return ""
 
 
+def _widget(field):
+    try:
+        return json.loads(field)
+    except ValueError:
+        return None
+
+
 def _details(preview, line):
     """Ctrl+I: show what fzf's preview pane would, as a list (Esc goes back)."""
     text = ANSI.sub("", _shell(preview, line)).rstrip()
     rows = [l if l.strip() else " " for l in text.splitlines()] or ["(nothing to show)"]
-    title = " ".join(line.split("\t")[-1].split())[:40] or "Details"
+    title = " ".join((line.split("\t") + [""])[1 if "\t" in line else 0].split())[:40] or "Details"
     menu(rows, title, mesg="Esc: back")
 
 
@@ -227,6 +245,9 @@ class _Session:
 
     def __init__(self):
         self.proc = self.sock = self.pending = self.dir = None
+        self.backdrop = False  # is the blur layer showing?
+        self.linger_timer = None
+        self.lock = threading.Lock()  # linger() drops the blur from a timer thread
         self.width = None  # rofi fixes the width when it opens, so it's per window
 
     def alive(self):
@@ -234,6 +255,13 @@ class _Session:
 
     def start(self, width):
         self.width = width
+        with self.lock:
+            if self.linger_timer:
+                self.linger_timer.cancel()
+                self.linger_timer = None
+            if not self.backdrop:
+                _backdrop(True)
+                self.backdrop = True
         self.dir = tempfile.mkdtemp(prefix="control-rofi-")
         path = os.path.join(self.dir, "sock")
         self.sock = socket.socket(socket.AF_UNIX)
@@ -241,6 +269,7 @@ class _Session:
         self.sock.listen(4)
         keys = [rofi_key(k) for k in SESSION_KEYS]
         cmd = ["rofi", "-show", "control", "-modes", f"control:{CLIENT}",
+               "-pid", os.path.join(self.dir, "rofi.pid"),
                # Esc is a hot key (it means "back"); Ctrl+G still closes rofi outright
                *_free_keys(set(keys)), "-theme-str", width_theme(width)]
         for n, k in enumerate(keys, 1):
@@ -280,16 +309,27 @@ class _Session:
 
     def request(self, spec, width, timeout=None):
         """Show spec in a window `width` characters wide; return the next event
-        (None if closed or timed out). rofi can't resize an open window, so a
-        different width means a new window."""
+        (None if closed or timed out).
+
+        rofi can't resize an open window, so a different width means a new window.
+        The new rofi starts while the old one is still up; it shows nothing until it
+        gets its first menu, so the old one closes first and the new one is handed
+        the menu straight after: no overlap (which would show the old menu blurred
+        through the new one) and only a few frames between. The backdrop layer keeps
+        the blur on through those frames."""
+        old = None
         if self.alive() and width != self.width:
-            self.close()
+            old = (self.proc, self.sock, self.dir, self.pending)
+            self.proc = self.sock = self.dir = self.pending = None
         if not self.alive():
-            self.close()
+            self._shut(self.proc, self.sock, self.dir, self.pending)
             self.start(width)
         conn, self.pending = self.pending, None
         if conn is None:  # rofi's first call, right after starting
             conn, _ = self._accept()
+            _wait_for_backdrop()  # blur up before anything shows: no change in strength
+            if old:
+                self._shut(*old)
             if conn is None:
                 self.close()
                 return None
@@ -303,22 +343,177 @@ class _Session:
         return event
 
     def close(self):
-        """Close the window (before a terminal or password box needs the keyboard)."""
-        if self.pending:
-            self._send(self.pending, {"close": True})
-            self.pending = None
-        if self.proc:
+        """Close the window and the blur behind it (before a terminal opens, or at exit)."""
+        self.hide()
+        self._drop_backdrop()
+
+    def hide(self):
+        """Close the window but keep the blur, for a password box that opens next.
+        Call linger() once that box is done."""
+        self._shut(self.proc, self.sock, self.dir, self.pending)
+        self.proc = self.sock = self.dir = self.pending = None
+
+    def linger(self, seconds=0.4):
+        """Drop the blur soon, unless another menu opens first."""
+        with self.lock:
+            if self.backdrop and not self.alive():
+                self.linger_timer = threading.Timer(seconds, self._drop_backdrop)
+                self.linger_timer.daemon = True
+                self.linger_timer.start()
+
+    def _drop_backdrop(self):
+        with self.lock:
+            if self.backdrop and not self.alive():
+                _backdrop(False)
+                self.backdrop = False
+
+    def _shut(self, proc, sock, folder, pending):
+        if pending:
+            self._send(pending, {"close": True})
+        if proc:
             try:
-                self.proc.wait(timeout=1)
+                proc.wait(timeout=1)
             except subprocess.TimeoutExpired:
-                self.proc.terminate()
-        if self.sock:
-            self.sock.close()
-            shutil.rmtree(self.dir, ignore_errors=True)
-        self.proc = self.sock = self.dir = None
+                proc.terminate()
+        if sock:
+            sock.close()
+            shutil.rmtree(folder, ignore_errors=True)
 
 
-SESSION = _Session()
+def _backdrop(show):
+    """Show or hide the blur layer (../rofi-backdrop), starting it if needed. It
+    stays running once started, so later menus get their blur in one frame."""
+    try:
+        fd = os.open(BACKDROP_FIFO, os.O_WRONLY | os.O_NONBLOCK)  # fails if it isn't running
+    except OSError:
+        if show:
+            _RealPopen([BACKDROP, "--show"], start_new_session=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
+    try:
+        os.write(fd, b"show\n" if show else b"hide\n")
+    finally:
+        os.close(fd)
+
+
+def _wait_for_backdrop(limit=0.6):
+    """Wait until niri has the blur layer on screen (instant once it's running)."""
+    end = time.monotonic() + limit
+    while time.monotonic() < end:
+        try:
+            out = subprocess.run(["niri", "msg", "--json", "layers"], capture_output=True,
+                                 text=True, timeout=1).stdout
+            if any(l.get("namespace") == "control-backdrop" for l in json.loads(out or "[]")):
+                time.sleep(0.012)  # and two frames for it to draw
+                return
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            return
+        time.sleep(0.01)
+
+
+class _QsSession:
+    """The Quickshell menu (../quickshell) in place of rofi windows. Same interface
+    as _Session, but the window never has to be swapped: Quickshell resizes it in
+    place, so request() just sends the next menu over one socket connection."""
+
+    def __init__(self):
+        self.conn = None
+        self.buf = b""
+        self.open = False
+        self.width = None
+
+    def alive(self):
+        return self.open
+
+    def _connect(self):
+        """Connect to the Quickshell menu, starting it if it isn't running."""
+        if self.conn:
+            return True
+        started = False
+        deadline = time.monotonic() + 4
+        while time.monotonic() < deadline:
+            s = socket.socket(socket.AF_UNIX)
+            try:
+                s.connect(str(QS_SOCK))
+                self.conn = s
+                return True
+            except OSError:
+                s.close()
+            if not started:
+                _RealPopen(["qs", "-n", "-d", "-p", str(QS_CONFIG)], start_new_session=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                started = True
+            time.sleep(0.05)
+        return False
+
+    def _send(self, obj):
+        try:
+            self.conn.sendall((json.dumps(obj) + "\n").encode())
+            return True
+        except OSError:
+            self._drop()
+            return False
+
+    def _drop(self):
+        if self.conn:
+            self.conn.close()
+        self.conn, self.buf, self.open = None, b"", False
+
+    def _read(self, deadline):
+        """The next line from Quickshell, or None (timed out, or it went away)."""
+        while b"\n" not in self.buf:
+            wait = None if deadline is None else deadline - time.monotonic()
+            if wait is not None and wait <= 0:
+                return None
+            ready, _, _ = select.select([self.conn], [], [], wait)
+            if not ready:
+                return None
+            chunk = self.conn.recv(65536)
+            if not chunk:
+                self._drop()
+                return None
+            self.buf += chunk
+        line, self.buf = self.buf.split(b"\n", 1)
+        try:
+            return json.loads(line)
+        except ValueError:
+            return {}
+
+    def request(self, spec, width, timeout=None):
+        if not self._connect():
+            return None
+        spec = dict(spec, message=html.unescape(spec.get("message", "")), keys=SESSION_KEYS)
+        if not self._send({"show": spec, "width": width}):
+            return None
+        self.open, self.width = True, width
+        deadline = time.monotonic() + timeout if timeout else None
+        while True:
+            event = self._read(deadline)
+            if event is None:  # timed out, or Quickshell went away
+                self.close()
+                return None
+            if event.get("taken"):  # another menu took the window over: bow out
+                self._drop()
+                os._exit(0)
+            if event.get("quit"):  # Ctrl+G or a click outside the box
+                self.open = False
+                return None
+            if "retv" in event:
+                return event
+
+    def close(self):
+        if self.conn and self.open:
+            self._send({"close": True})
+        self.open = False
+
+    def hide(self):
+        self.close()
+
+    def linger(self, seconds=0.4):
+        pass
+
+
+SESSION = _QsSession() if QUICKSHELL else _Session()
 
 
 # ---------- menus ----------
@@ -344,16 +539,29 @@ def menu(items, prompt, *, mesg="", multi=False, keyed=False, expect=None, query
     while True:
         hint = "Ctrl+I: details" if preview else ""
         message = "\n".join(p for p in (take_output(), state["header"].strip(), hint) if p)
-        rows = [l.split("\t", 1)[1] if keyed and "\t" in l else l for l in state["items"]]
+        # keyed rows are key<TAB>text, plus an optional <TAB>{widget} (ui.slider / ui.switch)
+        fields = [l.split("\t") if keyed and "\t" in l else [None, l] for l in state["items"]]
+        rows = [f[1] for f in fields]
+        widgets = [_widget(f[2]) if len(f) > 2 else None for f in fields]
         rows = [" ".join(r.split("\n")) or " " for r in rows] or [BLANK_ROW]
         # fit this menu; when the list reloads in place, only ever grow (no blink per keypress)
         needed = fit_width(prompt, rows, message)
         width = needed if width is None else max(width, needed)
         event = SESSION.request({
             "prompt": prompt, "message": html.escape(message, quote=False),
-            "rows": rows, "row": state["row"]}, width, timeout=timeout)
+            "rows": rows, "row": state["row"], "widgets": widgets}, width, timeout=timeout)
         if event is None:
             return None, None
+        if "set" in event:  # a slider was dragged (Quickshell menu): run the "set:" binding
+            info = str(event.get("info", ""))
+            if "set" in binds and info.isdigit() and int(info) < len(state["items"]):
+                state["row"] = int(info)
+                os.environ["CONTROL_VALUE"] = str(event["set"])
+                try:
+                    _run_actions(binds["set"], state["items"][state["row"]], state)
+                finally:
+                    os.environ.pop("CONTROL_VALUE", None)
+            continue
         retv, info = event["retv"], event["info"]
         if retv >= 10:
             pressed = SESSION_KEYS[retv - 10]
@@ -395,11 +603,17 @@ def text_input(prompt="", password=False):
             "prompt": label, "rows": [BLANK_ROW], "custom": True,
             "message": html.escape(hint, quote=False)}, width)
         return event["entry"] if event and event["retv"] == 2 else ""
-    SESSION.close()
+    if QUICKSHELL:  # Quickshell hides what you type itself: no separate box needed
+        event = SESSION.request({
+            "prompt": label, "rows": [], "custom": True, "password": True,
+            "message": html.escape(hint, quote=False)}, width)
+        return event["entry"] if event and event["retv"] == 2 else ""
+    SESSION.hide()  # the blur stays on while the password box opens
     cmd = ["rofi", "-dmenu", "-p", label, "-l", "0", "-password", "-theme-str", width_theme(width)]
     if message:
         cmd += ["-mesg", html.escape(message, quote=False)]
     r = subprocess.run(cmd, input="", text=True, stdout=subprocess.PIPE)
+    SESSION.linger()
     return r.stdout.strip("\n") if r.returncode == 0 else ""
 
 
@@ -457,13 +671,32 @@ def _sudo_needs_password():
                       stderr=subprocess.DEVNULL).wait() != 0
 
 
+def _qs_sudo():
+    """Ask for the sudo password in the Quickshell menu (three tries)."""
+    note = ""
+    for _ in range(3):
+        password = text_input(f"{note}sudo password: ", password=True)
+        if not password:
+            return
+        r = _RealPopen(["sudo", "-S", "-v"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, text=True)
+        r.communicate(password + "\n")
+        if r.returncode == 0:
+            return
+        note = "Wrong password, try again\n"
+
+
 class _SudoAskpass(_RealPopen):
     """subprocess.Popen that adds -A to sudo, so it asks for the password in rofi
-    (closing the shared window first if a password will actually be asked)."""
+    (swapping the shared window for the password box if one will actually be asked)."""
     def __init__(self, args, *a, **kw):
         if isinstance(args, (list, tuple)) and args[:1] == ["sudo"] and "-A" not in args:
-            if "-n" not in args and SESSION.alive() and _sudo_needs_password():
-                SESSION.close()
+            if "-n" not in args and SESSION.alive() and QUICKSHELL and _sudo_needs_password():
+                _qs_sudo()  # password in the Quickshell menu; the command below reuses it
+            elif "-n" not in args and SESSION.alive() and _sudo_needs_password():
+                SESSION.hide()  # the blur stays on while the password box opens
+                _RealPopen(["sudo", "-A", "-v"]).wait()  # ask now; the command below reuses it
+                SESSION.linger()
             args = ["sudo", "-A", *args[1:]]
         super().__init__(args, *a, **kw)
 

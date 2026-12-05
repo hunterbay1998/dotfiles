@@ -8,7 +8,7 @@ managed with **GNU Stow**.
 | **OS** | Arch Linux |
 | **Compositor** | [niri](https://github.com/YaLTeR/niri) (main), Hyprland (also configured) |
 | **Bar / shell** | [Noctalia](https://noctalia.dev) |
-| **Launcher / menus** | rofi (frosted-glass Tokyo Night theme, app icons) |
+| **Launcher / menus** | Quickshell (frosted-glass Tokyo Night, sliders, switches, app icons); rofi versions kept |
 | **Terminal** | kitty |
 | **Shell** | zsh + Powerlevel10k |
 | **Editor** | Neovim |
@@ -159,9 +159,9 @@ docstring.
 
 | Key | Opens |
 |---|---|
-| `Super+S` | control menu (rofi), one word per page |
-| `Super+U` | update / install packages (rofi → kitty) |
-| `Super+N` | NordVPN: connect, favourites (`Ctrl+S`), settings (rofi) |
+| `Super+S` | control menu, one word per page |
+| `Super+U` | update / install packages (menu → kitty) |
+| `Super+N` | NordVPN: connect, favourites (`Ctrl+S`), settings |
 
 Pages: appearance, battery, bluetooth, brightness, clock, default apps, display,
 dotfiles, drives, input, keybinds, logs, NordVPN, packages, samba, services,
@@ -169,6 +169,26 @@ snapshots, sound, ssh, startup apps, system info, updates, web links, Wi-Fi.
 
 Run any page with `--rofi` to show its menus in rofi instead of fzf (`ui.py`
 handles both). See `scripts/control-panel/ROADMAP.md` for what's next.
+
+**Quickshell menus.** The keys open the pages in `scripts/control-panel/quickshell/`:
+one window that stays open and smoothly resizes between menus, in the same Tokyo
+Night frosted glass. Volume, brightness and night-light warmth are sliders (drag
+them, or ←/→), on/off settings are switches, and both animate as they change.
+Pages get this by running with `CONTROL_FRONTEND=quickshell`; a page marks a row
+as a slider or switch with `ui.slider(...)` / `ui.switch(...)`.
+
+The rofi versions still work, they just have no keys: run a page with `--rofi`
+(without `CONTROL_FRONTEND`), and `rofi-glass` for the app launcher.
+
+| Key | Opens |
+|---|---|
+| `Super+S` | control menu |
+| `Super+U` | updates |
+| `Super+N` | NordVPN |
+| `Super+Shift+/` | keybinds (niri, nvim) |
+| `Super+Escape` | power menu |
+| `Super+Space` | app launcher |
+| `Super+Shift+Space` | web links |
 
 ---
 
@@ -179,8 +199,8 @@ The full list is in `.config/niri/keybinds.kdl`. Search it with
 
 | Key | Action |
 |---|---|
-| `Super+Space` | app launcher (rofi, with icons) |
-| `Super+Shift+Space` | web links (rofi): open, add, remove |
+| `Super+Space` | app launcher (Quickshell, with icons) |
+| `Super+Shift+Space` | web links: open, add, remove |
 | `Super+Return` | kitty |
 | `Super+E` | yazi |
 | `Super+S` / `U` / `N` | control panel / updates / VPN |
@@ -189,7 +209,7 @@ The full list is in `.config/niri/keybinds.kdl`. Search it with
 | `Super+B` | toggle bar |
 | `Super+G` | toggle gaps |
 | `Super+Shift+M` | toggle laptop screen |
-| `Super+Escape` | power menu (rofi): lock, suspend, log out, reboot, shut down |
+| `Super+Escape` | power menu: lock, suspend, log out, reboot, shut down |
 
 ---
 
