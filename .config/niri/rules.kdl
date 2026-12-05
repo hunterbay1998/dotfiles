@@ -35,9 +35,16 @@ window-rule {
 // Noctalia settings panel
 window-rule {
     match app-id=r#"^dev\.noctalia\.Noctalia$"# title="^Noctalia Settings$"
-    default-column-width { proportion 0.7; }
+    default-column-width { proportion 0.8; }
     default-window-height { proportion 0.9; }
-    open-floating false
+    open-floating true
+
+    // see-through and frosted
+    opacity 0.85
+    draw-border-with-background false
+    background-effect {
+        blur true
+    }
 }
 
 //control.py for kitty (Mod+S)
@@ -71,7 +78,6 @@ window-rule {
     match app-id="discord"
     match app-id="zed"
     match app-id="btop"
-    match app-id="yazi"
     match app-id="zathura"
     match app-id="^mpv$"
     match app-id="^imv$"
@@ -91,14 +97,7 @@ window-rule {
     default-window-height { fixed 550; }
 }
 
-// zed
-window-rule {
-    match app-id="dev.zed.Zed"
-    draw-border-with-background false
-    background-effect {
-        blur true
-    }
-}
+
 
 // ───────────────────────────────────────────────────────────────
 //  WORKSPACES
@@ -120,4 +119,10 @@ layer-rule {
     background-effect {
         xray false
     }
+}
+
+// Blurred wallpaper behind the overview
+layer-rule {
+    match namespace="^noctalia-backdrop$"
+    place-within-backdrop true
 }
