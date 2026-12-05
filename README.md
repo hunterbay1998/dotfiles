@@ -189,7 +189,7 @@ The full list is in `.config/niri/keybinds.kdl`. Search it with
 | `Super+B` | toggle bar |
 | `Super+G` | toggle gaps |
 | `Super+Shift+M` | toggle laptop screen |
-| `Super+Escape` | power menu |
+| `Super+Escape` | power menu (rofi): lock, suspend, log out, reboot, shut down |
 
 ---
 

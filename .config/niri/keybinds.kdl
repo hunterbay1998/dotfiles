@@ -210,7 +210,7 @@ binds {
     Alt+Print hotkey-overlay-title="Screenshot window"        { screenshot-window; }
 
     // ─── #"Session" ────────────────────────────────────────────
-    Mod+Escape hotkey-overlay-title="Power Menu" { spawn "noctalia" "msg" "panel-toggle" "session"; }
+    Mod+Escape hotkey-overlay-title="Power Menu" { spawn "python3" "/home/bailey/dotfiles/scripts/control-panel/control.py" "--power"; }
     Mod+Shift+Escape hotkey-overlay-title="Toggle app shortcut inhibit" allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
     Ctrl+Alt+Delete hotkey-overlay-title="Quit niri"         { quit; }
     Mod+Shift+P hotkey-overlay-title="Turn off monitors" { power-off-monitors; }

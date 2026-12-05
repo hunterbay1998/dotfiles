@@ -10,11 +10,11 @@ Nautilus            `super+shift+e`
 NordVPN             `super+n`
 Laptop screen       `super+shift+m`
 Gaps                `super+g`
+Power menu          `super+esc`
 # -----noctalia-----
 Cheatsheet          `super+/`
 Lock                `super+alt+l`
 Toggle bar          `super+b`
-Power menu          `super+esc`
 # -----niri-----
 Keyboard layout     `super+alt+space`
 Overview            `super+o`

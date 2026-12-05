@@ -8,6 +8,8 @@ appears in the menu. When a script exits you land back in this menu
 
 Keys:  Enter = run   Esc = quit (or go back from a submenu)
 
+Run with --power (Super+Escape) for just the power menu, in rofi.
+
 Run with --rofi (Mod+S) to pick from rofi instead: each page shows as one word
 (its TITLE, or its file name). Pages run inside this process, in the same rofi
 window, so moving between menus doesn't flicker; only commands that need a
@@ -302,6 +304,9 @@ if __name__ == "__main__":
             preview(sys.argv[2])
         elif sys.argv[1:2] == ["--rofi"]:
             rofi_main()
+        elif sys.argv[1:2] == ["--power"]:  # Super+Escape: just the power menu, in rofi
+            ui.enable_rofi()
+            power_menu()
         else:
             main()
     except KeyboardInterrupt:
