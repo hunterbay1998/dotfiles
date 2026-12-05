@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fuzzy find a file and open it in Neovim
+file=$(fzf --height=100% --query="$*" --preview 'bat --color=always --style=numbers {}') || exit
+nvim "$file"

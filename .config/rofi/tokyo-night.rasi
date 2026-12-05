@@ -1,0 +1,119 @@
+/* Tokyo Night frosted glass, matching the noctalia bar.
+   The blur comes from niri (layer-rule for namespace "rofi" in niri/rules.kdl);
+   the see-through colours below are what lets it show. */
+
+* {
+    bg:          rgba(26, 27, 38, 0.62);     /* #1a1b26 */
+    bg-alt:      rgba(36, 40, 59, 0.55);     /* #24283b */
+    bg-sel:      rgba(122, 162, 247, 0.18);  /* accent, faint */
+    glass-edge:  rgba(192, 202, 245, 0.16);  /* thin light rim */
+    fg:          #c0caf5;
+    fg-dim:      #565f89;
+    accent:      #7aa2f7;
+    accent-fg:   #16161e;
+    urgent:      #f7768e;
+    border-col:  #364364;
+
+    background-color: transparent;
+    text-color:       @fg;
+    spacing:          0;
+}
+
+window {
+    width:            860px;
+    background-color: @bg;
+    border:           1px;
+    border-color:     @glass-edge;
+    border-radius:    8px;
+    padding:          8px;
+}
+
+mainbox {
+    children: [ inputbar, message, listview ];
+    spacing:  6px;
+}
+
+inputbar {
+    background-color: @bg-alt;
+    border:           1px;
+    border-color:     @glass-edge;
+    border-radius:    6px;
+    padding:          5px 10px;
+    spacing:          8px;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    text-color: @accent;
+    font:       "JetBrainsMono Nerd Font Bold 12";
+}
+
+entry {
+    placeholder:       "Search…";
+    placeholder-color: @fg-dim;
+    cursor:            text;
+}
+
+message {
+    background-color: transparent;
+    padding:          0 4px;
+}
+
+textbox {
+    text-color: @fg-dim;
+}
+
+listview {
+    lines:        10;
+    fixed-height: false;
+    scrollbar:    false;
+    spacing:      1px;
+}
+
+element {
+    padding:       4px 10px;
+    border-radius: 5px;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+element selected.normal {
+    background-color: rgba(122, 162, 247, 0.85);
+    text-color:       @accent-fg;
+}
+
+/* rows marked with Shift+Enter (several picked) */
+element normal.active,
+element alternate.active {
+    background-color: @bg-sel;
+    text-color:       @accent;
+}
+
+element selected.active {
+    background-color: @accent;
+    text-color:       @accent-fg;
+}
+
+element normal.urgent,
+element alternate.urgent,
+element selected.urgent {
+    text-color: @urgent;
+}
+
+/* app icons (only shown by the app launcher) */
+element-icon {
+    size:             1.4em;
+    background-color: transparent;
+    margin:           0 10px 0 0;
+}
+
+element-text {
+    background-color: inherit;
+    text-color:       inherit;
+    highlight:        bold;
+    vertical-align:   0.5;
+}

@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Toggle the laptop screen persistently, and restore it when unplugged.
+
+  laptop-screen toggle   turn eDP-1 off/on by editing laptop-screen.kdl
+  laptop-screen watch    turn eDP-1 back on when no other monitor is connected
+"""
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+OUTPUT = "eDP-1"
+CONFIG = Path.home() / ".config/niri/laptop-screen.kdl"
+
+
+def is_off():
+    return any(line.strip() == "off" for line in CONFIG.read_text().splitlines())
+
+
+def set_off(off):
+    lines = [l for l in CONFIG.read_text().splitlines() if l.strip() != "off"]
+    if off:
+        closing_brace = max(i for i, l in enumerate(lines) if l.strip() == "}")
+        lines.insert(closing_brace, "    off")
+    CONFIG.write_text("\n".join(lines) + "\n")
+
+
+def other_outputs(enabled_only):
+    result = subprocess.run(
+        ["niri", "msg", "--json", "outputs"],
+        capture_output=True, text=True, check=True,
+    )
+    return [
+        name for name, o in json.loads(result.stdout).items()
+        if name != OUTPUT and (o["logical"] is not None or not enabled_only)
+    ]
+
+
+def toggle():
+    if is_off():
+        set_off(False)
+    elif other_outputs(enabled_only=True):
+        set_off(True)
+
+
+def restore_if_alone():
+    if is_off() and not other_outputs(enabled_only=False):
+        set_off(False)
+
+
+def watch():
+    # Give niri a moment to detect monitors at login.
+    time.sleep(2)
+    restore_if_alone()
+    monitor = subprocess.Popen(
+        ["udevadm", "monitor", "--udev", "--subsystem-match=drm"],
+        stdout=subprocess.PIPE, text=True,
+    )
+    for line in monitor.stdout:
+        if line.startswith("UDEV "):
+            # Let niri process the hotplug before asking it for outputs.
+            time.sleep(1)
+            restore_if_alone()
+
+
+if __name__ == "__main__":
+    commands = {"toggle": toggle, "watch": watch}
+    if len(sys.argv) != 2 or sys.argv[1] not in commands:
+        sys.exit(__doc__)
+    commands[sys.argv[1]]()

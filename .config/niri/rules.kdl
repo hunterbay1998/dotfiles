@@ -126,3 +126,13 @@ layer-rule {
     match namespace="^noctalia-backdrop$"
     place-within-backdrop true
 }
+
+// Rofi menus (Mod+U): frosted glass like the noctalia bar
+layer-rule {
+    match namespace="^rofi$"
+    geometry-corner-radius 8
+    background-effect {
+        blur true
+        xray false
+    }
+}

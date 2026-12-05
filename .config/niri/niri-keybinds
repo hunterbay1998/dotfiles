@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """niri keybind search: a searchable cheatsheet that can also run the bind you pick.
 
-    niri-keybinds toggle         open the menu, or close it if it's already open (Mod+Shift+/)
+Super+Shift+/ opens the rofi version instead (scripts/control-panel/pages/keybinds.py),
+which reads keybinds.kdl through this file. These fzf modes still work from a terminal:
+
+    niri-keybinds toggle         open the menu in kitty, or close it if it's already open
     niri-keybinds menu           rebuild keybinds.md from keybinds.kdl and show the bind names in fzf
     niri-keybinds preview NAME   print the keys for a bind (the fzf preview pane)
 """
@@ -23,17 +26,17 @@ APP_ID = "keybinds"
 # Binds that share a short name are merged onto one line.
 # A bind that isn't listed here shows its full hotkey-overlay-title instead.
 NAMES = {
-    "Open the Noctalia launcher": "Launcher",
-    "Open the launcher in web-links mode": "Web search",
+    "App launcher (rofi, with icons)": "Launcher",
+    "Web links (rofi)": "Web links",
     "Show niri hotkey overlay": "Hotkey overlay",
-    "Keybind search (fzf)": "Keybind search",
+    "Keybind search (rofi)": "Keybind search",
     "Keybind cheatsheet (searchable)": "Cheatsheet",
     "Open a Terminal: kitty": "Terminal",
     "Open File Manager: yazi": "Yazi",
     "Open File Manager: nautilus": "Nautilus",
-    "System update: update.py": "Update",
-    "System control menu: control.py": "Control menu",
-    "NordVPN menu (fzf)": "NordVPN",
+    "Update / install packages (rofi): update.py": "Update",
+    "System control menu (rofi): control.py": "Control menu",
+    "NordVPN menu (rofi): nvpn.py": "NordVPN",
     "Lock the Screen": "Lock",
     "Toggle the bar": "Toggle bar",
     "Toggle keyboard layout (US ANSI / UK ISO)": "Keyboard layout",
@@ -106,9 +109,6 @@ NAMES = {
 }
 
 GROUPS = ["main", "noctalia", "niri"]
-
-# Windows logo from the Nerd Font symbols built into kitty; shown instead of "super" in the preview
-SUPER_ICON = "\uf17a"
 
 KEY_NAMES = {
     "mod": "super", "return": "enter", "page_down": "page down", "page_up": "page up",
@@ -289,8 +289,7 @@ def preview(name):
     if not row:
         return
     # bat colours text in backticks as code; the backticks themselves are then removed
-    keys = [key.replace("super", SUPER_ICON) for key in row["keys"]]
-    coloured = bat("".join(f"`{key}`\n" for key in keys))
+    coloured = bat("".join(f"`{key}`\n" for key in row["keys"]))
     print(coloured.replace("`", ""), end="")
 
 

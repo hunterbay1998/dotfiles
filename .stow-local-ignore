@@ -1,11 +1,14 @@
-README.md
-\.git
-\.gitignore
-\.stow-local-ignore
-scripts
-docs
-packages
-python
-rust
-\.ropeproject
-\.claude
+# Things in this repo that `stow .` should NOT link into $HOME.
+# Anchored with ^/ so only the top-level folders match.
+^/README\.md
+^/\.git
+^/\.gitignore
+^/\.stow-local-ignore
+^/\.claude
+^/\.ropeproject
+^/scripts
+^/install
+^/docs
+^/learning
+^/projects
+^/archive

@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Nested menu for Noctalia, rendered through `noctalia dmenu`.
+
+The tree lives in menu.jsonc; dotted ids define the hierarchy.
+Usage: noctalia-menu [route]        e.g. noctalia-menu style.wallpaper
+       noctalia-menu --palettes builtin|community
+"""
+
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+
+CONFIG = os.path.expanduser(
+    os.environ.get("NOCTALIA_MENU_CONFIG", "~/.config/noctalia-menu/menu.jsonc")
+)
+STATE = os.path.expanduser("~/.local/state/noctalia")
+BACK = "  ..  Back"
+
+BUILTIN_PALETTES = [
+    "Catppuccin",
+    "Dracula",
+    "Eldritch",
+    "Gruvbox",
+    "Kanagawa",
+    "Nord",
+    "Rosé Pine",
+    "Tokyo-Night",
+]
+
+
+def load_tree():
+    text = open(CONFIG, encoding="utf-8").read()
+    text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
+    text = re.sub(r",(\s*[}\]])", r"\1", text)
+    return json.loads(text)
+
+
+def sh_ok(cmd):
+    return subprocess.run(["/bin/sh", "-lc", cmd], capture_output=True).returncode == 0
+
+
+def sh_out(cmd):
+    r = subprocess.run(["/bin/sh", "-lc", cmd], capture_output=True, text=True)
+    return r.stdout.strip().replace("\n", " ")
+
+
+def sh_detach(cmd):
+    subprocess.Popen(["/bin/sh", "-lc", cmd], start_new_session=True)
+
+
+def dmenu(lines, prompt):
+    r = subprocess.run(
+        ["noctalia", "dmenu", "-p", prompt],
+        input="\n".join(lines) + "\n",
+        capture_output=True,
+        text=True,
+    )
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def children(tree, route):
+    depth = 0 if route == "root" else route.count(".") + 1
+    prefix = "" if route == "root" else route + "."
+    return [
+        i for i in tree
+        if i.startswith(prefix)
+        and i.count(".") == depth
+        and ("when" not in tree[i] or sh_ok(tree[i]["when"]))
+    ]
+
+
+def render(tree, node_id):
+    node = tree[node_id]
+    label = node.get("label", node_id.rsplit(".", 1)[-1])
+    if node.get("checked") and sh_ok(node["checked"]):
+        label += "  ✓"
+    desc = node.get("description", "")
+    if node.get("describe"):
+        out = sh_out(node["describe"])
+        desc = f"{desc} · {out}" if desc and out else desc or out
+    return f"{label}\t{desc}" if desc else label
+
+
+def pick_from_list(node):
+    items = [l for l in sh_out_lines(node["list"]) if l]
+    if not items:
+        return
+    sel = dmenu(items, node.get("label", "Select"))
+    if sel:
+        sh_detach(node["exec"].replace("{selection}", shlex.quote(sel)))
+
+
+def sh_out_lines(cmd):
+    r = subprocess.run(["/bin/sh", "-lc", cmd], capture_output=True, text=True)
+    return r.stdout.splitlines()
+
+
+def palettes(kind):
+    if kind == "builtin":
+        print("\n".join(BUILTIN_PALETTES))
+        return
+    catalog = os.path.join(STATE, "community-palettes/.catalog/palettes.json")
+    try:
+        with open(catalog, encoding="utf-8") as f:
+            for p in json.load(f):
+                print(p["name"])
+    except (OSError, ValueError, KeyError):
+        pass
+
+
+def walk(tree, route):
+    stack = []
+    while True:
+        kids = children(tree, route)
+        if not kids:
+            return
+        rows = {render(tree, k): k for k in kids}
+        lines = list(rows)
+        if stack:
+            lines.append(BACK)
+        title = "Menu" if route == "root" else tree[route].get("label", route)
+
+        sel = dmenu(lines, title)
+        if not sel:
+            return
+        if sel == BACK:
+            route = stack.pop()
+            continue
+
+        node_id = rows.get(sel)
+        if node_id is None:
+            return
+        node = tree[node_id]
+
+        if node.get("action"):
+            sh_detach(node["action"])
+            return
+        if node.get("list"):
+            pick_from_list(node)
+            return
+        stack.append(route)
+        route = node_id
+
+
+def main():
+    args = sys.argv[1:]
+    if args and args[0] == "--palettes":
+        palettes(args[1] if len(args) > 1 else "builtin")
+        return
+
+    tree = load_tree()
+    route = args[0] if args else "root"
+    if route != "root" and route not in tree:
+        sys.exit(f"noctalia-menu: unknown route '{route}'")
+    walk(tree, route)
+
+
+if __name__ == "__main__":
+    main()

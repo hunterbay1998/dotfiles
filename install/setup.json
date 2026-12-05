@@ -1,0 +1,246 @@
+{
+  "pacman": {
+    "base": {
+      "about": "Core system: kernel, boot, filesystem, snapshots, networking",
+      "packages": {
+        "base": "minimal Arch system",
+        "base-devel": "build tools (makepkg, gcc)",
+        "linux": "kernel",
+        "linux-headers": "kernel headers (for DKMS modules)",
+        "linux-firmware": "device firmware",
+        "mkinitcpio": "initramfs builder",
+        "limine": "bootloader",
+        "efibootmgr": "edit UEFI boot entries",
+        "plymouth": "boot splash",
+        "btrfs-progs": "btrfs tools",
+        "dosfstools": "FAT tools (EFI partition)",
+        "zram-generator": "compressed swap in RAM",
+        "snapper": "btrfs snapshots",
+        "snap-pac": "snapshot before/after every pacman run",
+        "sudo": "run as root",
+        "nano": "simple editor",
+        "man-db": "man pages",
+        "git": "version control",
+        "python": "runs install.py and the control panel",
+        "stow": "links the dotfiles into place",
+        "pacman-contrib": "checkupdates, paccache",
+        "networkmanager": "network management",
+        "wpa_supplicant": "Wi-Fi authentication",
+        "ethtool": "network card settings",
+        "openssh": "ssh client and server",
+        "rsync": "file sync",
+        "unzip": "zip archives",
+        "7zip": "7z archives",
+        "fuse2": "needed by AppImages",
+        "ufw": "firewall"
+      }
+    },
+    "cpu-amd": {
+      "about": "AMD CPU microcode",
+      "when": "amd-cpu",
+      "packages": {
+        "amd-ucode": "AMD microcode updates"
+      }
+    },
+    "cpu-intel": {
+      "about": "Intel CPU microcode",
+      "when": "intel-cpu",
+      "packages": {
+        "intel-ucode": "Intel microcode updates"
+      }
+    },
+    "gpu-amd": {
+      "about": "AMD graphics (Vulkan, 32-bit for Steam)",
+      "when": "amd-gpu",
+      "packages": {
+        "vulkan-radeon": "AMD Vulkan driver",
+        "lib32-vulkan-radeon": "32-bit AMD Vulkan driver (Steam)",
+        "amd-debug-tools": "AMD power/suspend debugging"
+      }
+    },
+    "gpu-nvidia": {
+      "about": "NVIDIA graphics (the Legion's dGPU can be hidden in hybrid mode, so you get asked)",
+      "when": "nvidia-gpu",
+      "packages": {
+        "nvidia-open-dkms": "NVIDIA open kernel module",
+        "nvidia-utils": "NVIDIA driver"
+      }
+    },
+    "audio": {
+      "about": "PipeWire sound and laptop audio firmware",
+      "packages": {
+        "pipewire": "audio server",
+        "pipewire-alsa": "ALSA apps on PipeWire",
+        "pipewire-pulse": "PulseAudio apps on PipeWire",
+        "pipewire-jack": "JACK apps on PipeWire",
+        "wireplumber": "PipeWire session manager",
+        "libpulse": "pactl and PulseAudio client library",
+        "gst-plugin-pipewire": "GStreamer PipeWire plugin",
+        "alsa-utils": "alsamixer",
+        "rtkit": "realtime priority for audio",
+        "sof-firmware": "laptop sound card firmware",
+        "pavucontrol": "volume control app"
+      }
+    },
+    "bluetooth": {
+      "about": "Bluetooth",
+      "packages": {
+        "bluez": "bluetooth stack",
+        "bluez-utils": "bluetoothctl"
+      }
+    },
+    "desktop": {
+      "about": "niri + Noctalia desktop, login screen, Wayland tools",
+      "packages": {
+        "niri": "scrollable tiling compositor",
+        "xwayland-satellite": "X11 apps under niri",
+        "noctalia": "bar, launcher, panels",
+        "noctalia-greeter": "Noctalia-style login screen",
+        "greetd": "login manager that runs the greeter",
+        "quickshell": "QtQuick shell toolkit (launcher experiments)",
+        "gnome-keyring": "stores passwords and keys",
+        "xdg-desktop-portal-gnome": "file pickers, screen sharing",
+        "xdg-terminal-exec": "opens the default terminal",
+        "gtk-layer-shell": "GTK Wayland layer surfaces",
+        "gobject-introspection": "GTK bindings for scripts",
+        "adw-gtk-theme": "libadwaita look for GTK3 apps",
+        "rofi": "menus for the control panel (Super+S/U/N)",
+        "wofi": "Wayland launcher",
+        "grim": "screenshots",
+        "slurp": "select a screen region",
+        "hyprpicker": "colour picker",
+        "wl-clipboard": "wl-copy / wl-paste",
+        "playerctl": "media keys",
+        "brightnessctl": "brightness keys",
+        "power-profiles-daemon": "power profiles",
+        "xorg-xhost": "allow root GUI apps on Xwayland",
+        "ly": "TUI login manager (greetd is the one in use)"
+      }
+    },
+    "fonts": {
+      "about": "Fonts",
+      "packages": {
+        "noto-fonts": "default UI font",
+        "ttf-jetbrains-mono-nerd": "terminal and rofi font",
+        "ttf-meslo-nerd": "Powerlevel10k font",
+        "terminus-font": "console font"
+      }
+    },
+    "terminal": {
+      "about": "Terminal, shell and CLI tools",
+      "packages": {
+        "kitty": "terminal",
+        "foot": "lightweight terminal",
+        "zsh": "shell",
+        "zsh-autosuggestions": "suggestions from history",
+        "zsh-completions": "extra completions",
+        "zsh-syntax-highlighting": "command colouring",
+        "tmux": "terminal multiplexer",
+        "neovim": "editor",
+        "yazi": "terminal file manager",
+        "ffmpegthumbnailer": "video thumbnails in yazi",
+        "fzf": "fuzzy finder",
+        "fd": "better find",
+        "ripgrep": "better grep",
+        "bat": "better cat",
+        "eza": "better ls",
+        "zoxide": "smarter cd",
+        "btop": "system monitor",
+        "fastfetch": "system info",
+        "tldr": "short man pages"
+      }
+    },
+    "apps": {
+      "about": "Desktop apps",
+      "packages": {
+        "chromium": "browser",
+        "nautilus": "file manager",
+        "gvfs-smb": "Windows shares in Nautilus",
+        "gvfs-dnssd": "network discovery in Nautilus",
+        "samba": "share folders over the network",
+        "obsidian": "notes",
+        "calibre": "ebooks",
+        "discord": "chat",
+        "steam": "games",
+        "qbittorrent": "torrents",
+        "mpv": "video player",
+        "vlc": "video player",
+        "imv": "image viewer",
+        "zathura": "PDF viewer",
+        "zathura-pdf-mupdf": "PDF support for zathura",
+        "gparted": "partition editor",
+        "rpi-imager": "Raspberry Pi SD cards",
+        "freecad": "3D CAD"
+      }
+    },
+    "dev": {
+      "about": "Coding and electronics",
+      "packages": {
+        "code": "VS Code (open source build)",
+        "github-cli": "gh",
+        "nodejs": "JavaScript runtime",
+        "rustup": "Rust toolchains",
+        "just": "command runner",
+        "tree-sitter-cli": "Neovim parsers",
+        "python-pygame": "Python games",
+        "raylib": "C games",
+        "esptool": "flash ESP32 boards",
+        "picocom": "serial terminal"
+      }
+    },
+    "cachyos": {
+      "about": "From the CachyOS repo (only if it's set up)",
+      "when": "cachyos-repo",
+      "packages": {
+        "cachyos-keyring": "CachyOS signing keys",
+        "cachyos-mirrorlist": "CachyOS mirrors",
+        "claude-desktop": "Claude desktop app",
+        "shelly": "Shelly",
+        "shelly-flatpak-backend": "Flatpak support for Shelly",
+        "etcher-bin": "flash images to USB/SD"
+      }
+    }
+  },
+
+  "aur_helper": "paru",
+
+  "aur": {
+    "nordvpn-bin": "NordVPN client (Super+N)"
+  },
+
+  "flatpak": {
+    "com.bambulab.BambuStudio": "Bambu Lab 3D printer slicer",
+    "com.rtosta.zapzap": "WhatsApp"
+  },
+
+  "services": {
+    "NetworkManager.service": "network",
+    "bluetooth.service": "bluetooth",
+    "greetd.service": "login screen",
+    "power-profiles-daemon.service": "power profiles",
+    "nordvpnd.service": "NordVPN",
+    "ufw.service": "firewall",
+    "systemd-timesyncd.service": "clock sync",
+    "snapper-timeline.timer": "hourly snapshots",
+    "snapper-cleanup.timer": "prune old snapshots"
+  },
+
+  "user_groups": {
+    "wheel": "use sudo",
+    "nordvpn": "use NordVPN without sudo",
+    "uucp": "serial ports (ESP32 flashing)",
+    "input": "read input devices"
+  },
+
+  "system_files": {
+    "etc/greetd/config.toml": "login screen runs noctalia-greeter",
+    "etc/systemd/zram-generator.conf": "zram swap with zstd"
+  },
+
+  "snapper": {
+    "root": "/",
+    "home": "/home"
+  },
+
+  "shell": "/usr/bin/zsh"
+}

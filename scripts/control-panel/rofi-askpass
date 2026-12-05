@@ -1,0 +1,4 @@
+#!/bin/sh
+# sudo runs this (via SUDO_ASKPASS) to ask for your password when a control-panel
+# page is running in rofi. Prints what you type; nothing is stored.
+exec rofi -dmenu -password -p "Password" -l 0 -theme-str "window { width: 44ch; }" -mesg "${1:-sudo needs your password}" </dev/null

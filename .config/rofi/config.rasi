@@ -1,0 +1,9 @@
+configuration {
+    font: "JetBrainsMono Nerd Font 12";
+    show-icons: false;          /* the app launcher (Super+Space) turns icons on */
+    icon-theme: "Adwaita";
+    drun-display-format: "{name}";
+    display-drun: "Apps";
+}
+
+@theme "tokyo-night"
