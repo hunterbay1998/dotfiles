@@ -88,14 +88,16 @@ def main_rows():
     if out:
         v = volume(out)
         rows += [("out-vol", f"Output volume  {bar(v)} {v:>3}%{'  (muted)' if out['mute'] else ''}",
-                  ui.slider("Output volume", min(v, ARROW_MAX), 0, ARROW_MAX, STEP, f"{v}%")),
+                  ui.slider("Output volume", min(v, ARROW_MAX), 0, ARROW_MAX, STEP, f"{v}%",
+                            native={"pw": "sink"})),
                  ("out-mute", "Unmute output" if out["mute"] else "Mute output",
                   ui.switch("Mute output", out["mute"]))]
     rows += [("out-dev", f"Output device  → {device_label(out) if out else 'none'}")]
     if mic:
         v = volume(mic)
         rows += [("in-vol", f"Mic volume     {bar(v)} {v:>3}%{'  (muted)' if mic['mute'] else ''}",
-                  ui.slider("Mic volume", min(v, ARROW_MAX), 0, ARROW_MAX, STEP, f"{v}%")),
+                  ui.slider("Mic volume", min(v, ARROW_MAX), 0, ARROW_MAX, STEP, f"{v}%",
+                            native={"pw": "source"})),
                  ("in-mute", "Unmute mic" if mic["mute"] else "Mute mic",
                   ui.switch("Mute mic", mic["mute"]))]
     rows += [("in-dev", f"Input device   → {device_label(mic) if mic else 'none'}")]
@@ -114,7 +116,8 @@ def app_rows():
         rows.append(f"{a['index']}\t{name[:24]:<24} {bar(v)} {v:>3}%"
                     f"{'  (muted)' if a['mute'] else ''}  {props.get('media.name', '')[:40]}"
                     + ui.slider(name[:24], min(v, ARROW_MAX), 0, ARROW_MAX, STEP,
-                                f"{v}%" + (" muted" if a["mute"] else "")))
+                                f"{v}%" + (" muted" if a["mute"] else ""),
+                                native={"pw": int(props.get("object.id") or a["index"])}))
     return rows
 
 

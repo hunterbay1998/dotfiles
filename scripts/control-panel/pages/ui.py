@@ -113,12 +113,20 @@ def close_all():
     sys.exit(CLOSE if EMBEDDED else 0)
 
 
-def slider(label, value, lo=0, hi=100, step=1, text=None):
+def slider(label, value, lo=0, hi=100, step=1, text=None, native=None):
     """Add to a keyed row ('key\tlabel' + ui.slider(...)) to draw it as a slider
     in the Quickshell menu; fzf and rofi just show the row's text as before.
-    Dragging it runs the menu's "set:" binding with the value in $CONTROL_VALUE."""
-    return "\t" + json.dumps({"label": label, "slider": [value, lo, hi, step],
-                              "text": str(value) if text is None else text})
+    Dragging it runs the menu's "set:" binding with the value in $CONTROL_VALUE.
+
+    native lets the menu change the setting itself, straight away, with no trip
+    back to the page while you drag or press ←/→:
+        {"pw": "sink"} / {"pw": "source"} / {"pw": node_id}   PipeWire volume (%)
+        {"run": ["cmd", "arg", "{}"]}                         run with {} = the value"""
+    w = {"label": label, "slider": [value, lo, hi, step],
+         "text": str(value) if text is None else text}
+    if native:
+        w["native"] = native
+    return "\t" + json.dumps(w)
 
 
 def switch(label, on):

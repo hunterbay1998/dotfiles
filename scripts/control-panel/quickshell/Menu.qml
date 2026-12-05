@@ -5,6 +5,8 @@
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Pipewire
 import Quickshell.Wayland
 import Quickshell.Widgets
 
@@ -167,7 +169,10 @@ PanelWindow {
                 hi: slider ? Number(slider[2]) : 100,
                 step: slider ? Number(slider[3]) || 1 : 1,
                 valueText: w.text !== undefined ? String(w.text) : "",
-                on: !!w.switch
+                on: !!w.switch,
+                // native sliders change the setting here, not through the page (ui.slider)
+                pw: w.native && w.native.pw !== undefined ? String(w.native.pw) : "",
+                run: w.native && Array.isArray(w.native.run) ? JSON.stringify(w.native.run) : ""
             };
         });
         if (inPlace && rowModel.count === items.length) {
@@ -219,6 +224,26 @@ PanelWindow {
         return true;
     }
 
+    // Runs native sliders' commands (brightness…) one at a time; while one runs,
+    // only the newest value waits, so dragging never queues up a backlog.
+    Process {
+        id: runner
+        property var pending: null
+        function want(cmd) {
+            pending = cmd;
+            if (!running)
+                next();
+        }
+        function next() {
+            if (!pending)
+                return;
+            command = pending;
+            pending = null;
+            running = true;
+        }
+        onExited: Qt.callLater(next)
+    }
+
     function move(by) {
         if (shown.length)
             list.currentIndex = Math.max(0, Math.min(shown.length - 1, list.currentIndex + by));
@@ -245,9 +270,11 @@ PanelWindow {
         } else if (e.key === Qt.Key_PageDown) {
             move(maxRows);
         } else if (mode === "menu" && e.key === Qt.Key_Left) {
-            hotKey("left");
+            if (!(list.currentItem && list.currentItem.nudge(-1)))
+                hotKey("left");
         } else if (mode === "menu" && e.key === Qt.Key_Right) {
-            hotKey("right");
+            if (!(list.currentItem && list.currentItem.nudge(1)))
+                hotKey("right");
         } else if (mode === "menu" && ctrl && e.key >= Qt.Key_A && e.key <= Qt.Key_Z) {
             e.accepted = hotKey("ctrl-" + String.fromCharCode(e.key).toLowerCase());
         } else {
@@ -411,6 +438,8 @@ PanelWindow {
                     required property real step
                     required property string valueText
                     required property bool on
+                    required property string pw
+                    required property string run
 
                     readonly property bool selected: ListView.isCurrentItem
                     // text goes dark once the bar is over most of the row, in step with the
@@ -419,18 +448,59 @@ PanelWindow {
                         ? Math.abs(list.highlightItem.y - y) < height / 2 : selected
                     readonly property color ink: covered ? win.accentFg : win.fg
 
+                    // Native sliders (volume, brightness) change the setting right here as
+                    // you drag or press ←/→: PipeWire directly, or a command through the
+                    // runner. Volume also follows changes made elsewhere (media keys).
+                    readonly property bool isNative: pw !== "" || run !== ""
+                    readonly property var node: pw === "sink" ? Pipewire.defaultAudioSink
+                        : pw === "source" ? Pipewire.defaultAudioSource
+                        : pw !== "" ? (Pipewire.nodes.values.find(n => String(n.id) === pw) ?? null) : null
+                    property real localValue: NaN  // a command's value, until the page sends a new one
+                    onValueChanged: localValue = NaN
+                    readonly property real liveValue: node && node.audio ? Math.round(node.audio.volume * 100)
+                        : isNaN(localValue) ? value : localValue
+
+                    PwObjectTracker {
+                        objects: rowItem.node ? [rowItem.node] : []
+                    }
+
+                    function setNative(v) {
+                        if (node && node.audio)
+                            node.audio.volume = v / 100;
+                        else if (run !== "") {
+                            localValue = v;
+                            runner.want(JSON.parse(run).map(a => a.replace("{}", String(v))));
+                        }
+                    }
+                    // ←/→ on a native slider: one step, like the page's own ←/→ (and, like
+                    // it, → leaves a volume boosted past the top alone)
+                    function nudge(by) {
+                        if (!isNative || kind !== "slider")
+                            return false;
+                        const v = liveValue;
+                        if (by > 0 && v >= hi)
+                            return true;
+                        setNative(Math.max(lo, Math.min(hi, v + by * step)));
+                        return true;
+                    }
+
                     // slider dragging: the knob follows the pointer, and the page is told
                     // the new value as you drag (a few times a second) and when you let go
                     property real dragValue: value
                     property real sentValue: value
                     readonly property bool dragging: sliderMouse.pressed
-                    readonly property real shownValue: dragging ? dragValue : value
+                    readonly property real shownValue: dragging ? dragValue : liveValue
                     readonly property real frac: hi > lo ? Math.max(0, Math.min(1, (shownValue - lo) / (hi - lo))) : 0
 
                     function dragTo(x) {
                         const f = Math.max(0, Math.min(1, x / track.width));
-                        dragValue = Math.max(lo, Math.min(hi, lo + Math.round(f * (hi - lo) / step) * step));
-                        if (!sendTimer.running)
+                        const v = Math.max(lo, Math.min(hi, lo + Math.round(f * (hi - lo) / step) * step));
+                        if (v === dragValue)
+                            return;
+                        dragValue = v;
+                        if (isNative)
+                            setNative(v);
+                        else if (!sendTimer.running)
                             sendTimer.start();
                     }
                     function send() {
@@ -509,8 +579,8 @@ PanelWindow {
                             width: fm.averageCharacterWidth * 7
                             horizontalAlignment: Text.AlignRight
                             // while dragging, show the new number in the page's format ("60%", "4000 K")
-                            text: rowItem.dragging
-                                ? rowItem.valueText.replace(/-?\d+(\.\d+)?/, String(rowItem.dragValue))
+                            text: rowItem.dragging || rowItem.isNative
+                                ? rowItem.valueText.replace(/-?\d+(\.\d+)?/, String(Math.round(rowItem.shownValue)))
                                 : rowItem.valueText
                             color: rowItem.ink
                             font.family: win.fontFamily
@@ -563,14 +633,15 @@ PanelWindow {
                                 anchors.bottomMargin: -6
                                 onPressed: m => {
                                     list.currentIndex = rowItem.index;
-                                    rowItem.dragValue = rowItem.value;
+                                    rowItem.dragValue = rowItem.liveValue;
                                     rowItem.sentValue = rowItem.value;
                                     rowItem.dragTo(m.x);
                                 }
                                 onPositionChanged: m => rowItem.dragTo(m.x)
                                 onReleased: {
                                     sendTimer.stop();
-                                    rowItem.send();
+                                    if (!rowItem.isNative)
+                                        rowItem.send();
                                 }
                             }
                         }

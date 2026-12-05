@@ -59,12 +59,14 @@ def rows():
     screen, _ = light()
     if screen is not None:
         out.append(f"screen\t{'Screen brightness':<24} ← {bar(screen)} {screen:>3}% →"
-                   + ui.slider("Screen brightness", screen, 1, 100, 5, f"{screen}%"))
+                   + ui.slider("Screen brightness", screen, 1, 100, 5, f"{screen}%",
+                             native={"run": ["noctalia", "msg", "brightness-set", "{}"]}))
     kbd, levels = light(KBD)
     if kbd is not None:
         text = ['off', 'low', 'high'][min(2, round(kbd / 50))] if levels == 2 else f'{kbd}%'
         out.append(f"kbd\t{'Keyboard light':<24} ← {text} →"
-                   + ui.slider("Keyboard light", kbd, 0, 100, kbd_step(levels), text))
+                   + ui.slider("Keyboard light", kbd, 0, 100, kbd_step(levels), f"{kbd}%",
+                             native={"run": ["noctalia", "msg", "keyboard-backlight-set", "{}"]}))
     night = cfg('nightlight.enabled') == 'true'
     out.append(f"night\t{'Night light schedule':<24} → {'on' if night else 'off'}"
                + ui.switch("Night light schedule", night))
@@ -73,7 +75,8 @@ def rows():
                + ui.switch("Night light right now", now))
     temp = int(cfg("nightlight.temperature_night") or 4000)
     out.append(f"warmth\t{'Night light warmth':<24} ← {temp} K →  (lower = warmer)"
-               + ui.slider("Night light warmth", temp, 2500, 6000, 250, f"{temp} K"))
+               + ui.slider("Night light warmth", temp, 2500, 6000, 250, f"{temp} K",
+                             native={"run": ["noctalia", "msg", "config-set", "nightlight.temperature_night", "{}"]}))
     dnd = (noctalia('notification-dnd-status') or 'off') == 'on'
     out.append(f"dnd\t{'Do not disturb':<24} → {'on' if dnd else 'off'}" + ui.switch("Do not disturb", dnd))
     out.append(f"caffeine\t{'Keep awake (caffeine)':<24}   toggle: stops the screen locking/sleeping")
