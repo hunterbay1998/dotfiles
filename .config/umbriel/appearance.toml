@@ -1,0 +1,32 @@
+# ╔═══════════════════════════════════════════════════════════════╗
+# ║  UMBRIEL: APPEARANCE + COLORS                                 ║
+# ╚═══════════════════════════════════════════════════════════════╝
+# Included from config.toml. Changes apply on save.
+
+[appearance]
+border_width = 2
+corner_radius = 12
+prefer_no_csd = true
+
+[appearance.blur]
+radius = 4
+passes = 3
+
+# Thin vertical bar on tabbed columns (Mod+W), like niri's tab-indicator
+[appearance.tab_bar]
+style = "indicator"
+position = "left"
+gap = 6
+height = 4
+corner_radius = 4
+hide_when_single = true
+
+# Colors (from noctalia.kdl). Format: #RRGGBB or #RRGGBBAA
+[colors.border]
+focused = "#7aa2f7"
+unfocused = "#1a1b26"
+
+[colors.tab_bar]
+active = "#7aa2f7"
+background = "#364364"
+urgent = "#f7768e"

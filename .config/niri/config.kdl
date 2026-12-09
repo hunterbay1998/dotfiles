@@ -40,7 +40,7 @@ spawn-at-startup "noctalia" "--daemon"
 spawn-at-startup "qs" "-d" "-n"
 spawn-at-startup "/home/bailey/.local/bin/laptop-screen" "watch"
 spawn-at-startup "gnome-keyring-daemon" "--start" "--components=secrets"
-spawn-at-startup "qs" "-n" "-d" "-p" "/home/bailey/dotfiles/scripts/control-panel/quickshell"  // Quickshell menus (Super+Alt+…), hidden until needed
+spawn-at-startup "qs" "-n" "-d" "-p" "/home/bailey/.config/umbriel/scripts/control-panel/quickshell"  // Quickshell menus (Super+Alt+…), hidden until needed
 spawn-at-startup "kitty" "--start" "fastfetch"
 // ───────────────────────────────────────────────────────────────
 //  DISPLAY

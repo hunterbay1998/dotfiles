@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """niri keybind search: a searchable cheatsheet that can also run the bind you pick.
 
-Super+Shift+/ opens the rofi version instead (scripts/control-panel/pages/keybinds.py),
+Super+Shift+/ opens the rofi version instead (.config/umbriel/scripts/control-panel/pages/keybinds.py),
 which reads keybinds.kdl through this file. These fzf modes still work from a terminal:
 
     niri-keybinds toggle         open the menu in kitty, or close it if it's already open
@@ -16,7 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent  # scripts/ -> .config/niri
 KDL_FILE = HERE / "keybinds.kdl"
 MD_FILE = HERE / "keybinds.md"
 APP_ID = "keybinds"

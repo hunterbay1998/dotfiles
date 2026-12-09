@@ -136,7 +136,7 @@ layer-rule {
     place-within-backdrop true
 }
 
-// Quickshell version of the control panel menus (scripts/control-panel/quickshell):
+// Quickshell version of the control panel menus (.config/umbriel/scripts/control-panel/quickshell):
 // one full-screen layer, blurred, with the menu box drawn in the middle
 layer-rule {
     match namespace="^control-qs$"
@@ -147,7 +147,7 @@ layer-rule {
 }
 
 // Frosted glass behind rofi menus, like the noctalia bar. The blur comes from an
-// invisible layer (scripts/control-panel/rofi-backdrop), not from rofi itself, so the
+// invisible layer (.config/umbriel/scripts/control-panel/rofi-backdrop), not from rofi itself, so the
 // control panel can swap one menu's window for the next without the blur changing.
 // Plain `rofi` has no blur; run it as rofi-glass (Super+Space does).
 layer-rule {

@@ -15,7 +15,7 @@
 //
 // Also an app launcher (Super+Ctrl+Space): qs -p <this folder> ipc call control apps
 //
-// Started by niri at login: qs -n -d -p ~/dotfiles/scripts/control-panel/quickshell
+// Started by niri at login: qs -n -d -p ~/.config/umbriel/scripts/control-panel/quickshell
 
 import QtQuick
 import Quickshell

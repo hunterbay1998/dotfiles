@@ -20,7 +20,7 @@ import sys
 import time
 from pathlib import Path
 
-NIRI = Path(__file__).resolve().parent
+NIRI = Path(__file__).resolve().parent.parent  # scripts/ -> .config/niri
 OVERRIDE = NIRI / "focus-mode.kdl"
 
 DIM = 0.85       # opacity of windows you aren't using (1 = no dimming)

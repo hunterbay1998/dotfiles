@@ -16,6 +16,8 @@ import sys
 import rofi_mode
 
 FZF_BASE = ["--reverse", "--cycle", "--no-sort"]
+# Vim-style keys while holding Alt: j/k move, l goes in (like Enter), h goes back (like Esc).
+VIM_KEYS = ["alt-j:down", "alt-k:up", "alt-l:accept", "alt-h:abort"]
 
 ROFI = False  # True: menus open in rofi (see the docstring above)
 EMBEDDED = False  # True: running inside control.py's rofi menu (set by control.py)
@@ -52,6 +54,8 @@ def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wra
                               expect=expect, query=os.environ.pop("CONTROL_QUERY", ""),
                               bind=bind, preview=preview, timeout=timeout)
     bind = [b for b in bind or [] if not b.startswith("set:")]  # set: only the Quickshell menu has
+    # Alt+L does whatever Enter does on this page (some pages give Enter their own action).
+    bind = VIM_KEYS + bind + ["alt-l:" + b[len("enter:"):] for b in bind if b.startswith("enter:")]
     cmd = ["fzf", "--prompt", f"{prompt} > ", "--height", height,
            *(a for a in FZF_BASE if not (rank and a == "--no-sort"))]
     # control.py's search opens a page with CONTROL_QUERY set: type it into the page's

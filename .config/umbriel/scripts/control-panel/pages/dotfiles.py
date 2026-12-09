@@ -20,7 +20,7 @@ from pathlib import Path
 import ui
 
 HERE = Path(__file__).resolve().parent
-REPO = Path(os.environ.get("DOTFILES_REPO", HERE.parents[2]))  # scripts/control-panel/pages -> dotfiles
+REPO = Path(os.environ.get("DOTFILES_REPO", HERE.parents[4]))  # .config/umbriel/scripts/control-panel/pages -> dotfiles
 SELF = f"{shlex.quote(sys.executable)} {shlex.quote(os.path.abspath(__file__))}"
 HELP = "Enter: stage/unstage · Ctrl-O: full diff · Ctrl-X: discard"
 

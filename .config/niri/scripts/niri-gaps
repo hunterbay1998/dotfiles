@@ -22,7 +22,7 @@ import sys
 import time
 from pathlib import Path
 
-NIRI = Path(__file__).resolve().parent
+NIRI = Path(__file__).resolve().parent.parent  # scripts/ -> .config/niri
 OVERRIDE = NIRI / "gaps-off.kdl"
 
 DURATION = 0.22  # seconds for the whole transition

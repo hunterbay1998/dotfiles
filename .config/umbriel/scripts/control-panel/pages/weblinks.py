@@ -16,7 +16,7 @@ from pathlib import Path
 import ui
 
 TITLE = "Web"
-LINKS = Path(__file__).resolve().parents[3] / ".config" / "quickshell" / "weblinks.json"
+LINKS = Path(__file__).resolve().parents[5] / ".config" / "quickshell" / "weblinks.json"
 ADD = "__add"
 
 

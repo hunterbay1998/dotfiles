@@ -153,7 +153,7 @@ cd ~/dotfiles && stow .
 
 ## Control panel
 
-`scripts/control-panel/` is a Python system menu. Every executable script in
+`.config/umbriel/scripts/control-panel/` is a Python system menu. Every executable script in
 `pages/` shows up in it automatically, labelled with the first line of its
 docstring.
 
@@ -168,9 +168,9 @@ dotfiles, drives, input, keybinds, logs, NordVPN, packages, samba, services,
 snapshots, sound, ssh, startup apps, system info, updates, web links, Wi-Fi.
 
 Run any page with `--rofi` to show its menus in rofi instead of fzf (`ui.py`
-handles both). See `scripts/control-panel/ROADMAP.md` for what's next.
+handles both). See `.config/umbriel/scripts/control-panel/ROADMAP.md` for what's next.
 
-**Quickshell menus.** The keys open the pages in `scripts/control-panel/quickshell/`:
+**Quickshell menus.** The keys open the pages in `.config/umbriel/scripts/control-panel/quickshell/`:
 one window that stays open and smoothly resizes between menus, in the same Tokyo
 Night frosted glass. Volume, brightness and night-light warmth are sliders (drag
 them, or ←/→), on/off settings are switches, and both animate as they change.

@@ -1,0 +1,23 @@
+# ╔═══════════════════════════════════════════════════════════════╗
+# ║  UMBRIEL: DISPLAY (outputs)                                   ║
+# ╚═══════════════════════════════════════════════════════════════╝
+# Included from config.toml. Changes apply on save.
+
+[output.HDMI-A-1]
+mode = "2560x1440@143.969"
+scale = 1.6
+transform = "normal"
+position = [0, 0]
+
+[output.DP-1]
+mode = "2560x1440@359.979"
+scale = 1.6
+transform = "normal"
+position = [0, 0]
+
+# Laptop screen. Mod+Shift+M toggles it on/off (output-toggle).
+[output.eDP-1]
+mode = "2560x1600@165.000"
+scale = 1.75
+transform = "normal"
+position = [0, 0]

@@ -20,8 +20,8 @@ from pathlib import Path
 import ui
 
 TITLE = "Keys"
-REPO = Path(__file__).resolve().parents[3]
-NIRI_SCRIPT = REPO / ".config" / "niri" / "niri-keybinds"  # reads keybinds.kdl
+REPO = Path(__file__).resolve().parents[5]  # .config/umbriel/scripts/control-panel/pages -> dotfiles
+NIRI_SCRIPT = REPO / ".config" / "niri" / "scripts" / "niri-keybinds"  # reads keybinds.kdl
 
 
 # ---------- sources: each returns [(section, [(name, keys, action or None), ...]), ...] ----------
