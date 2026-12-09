@@ -105,7 +105,12 @@ def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wra
     for b in bind or []:
         cmd += ["--bind", b]
     if preview:
-        cmd += ["--preview", preview, "--preview-window", preview_window]
+        # Wrap previews at word boundaries (not mid-word), and drop the "1/16" scroll
+        # counter that sits on top of the first line; the scrollbar still shows position.
+        opts = ["wrap-word" if o == "wrap" else o for o in preview_window.split(",")]
+        if "wrap-word" in opts and not any(o in ("info", "noinfo") for o in opts):
+            opts.append("noinfo")
+        cmd += ["--preview", preview, "--preview-window", ",".join(opts)]
     if list_height:
         rows = shutil.get_terminal_size().lines
         pad = rows - rows * list_height // 100
