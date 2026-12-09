@@ -32,3 +32,6 @@ show_actions = false
 [osd]
 position = "top_right"
 position_vertical = "top_right"
+
+[battery]
+warning_threshold = 20

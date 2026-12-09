@@ -96,6 +96,7 @@ NAMES = {
     "Maximize window to screen edges": "Maximize",
     "Expand column to fill free space": "Fill space",
     "Toggle tile gaps (0 / normal)": "Gaps",
+    "Focus mode: no borders, dim unfocused": "Focus mode",
     "Center column": "Center",
     "Center visible columns": "Center all",
     "Column narrower (10%)": "Narrower",

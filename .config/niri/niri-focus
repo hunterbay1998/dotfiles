@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Focus mode: hide window borders and dim the windows you aren't using.
+
+  niri-focus toggle   turn focus mode on or off (Super+Shift+G)
+  niri-focus status   print "on" or "off"
+
+Separate from niri-gaps (Super+G): this script only ever touches its own
+OVERRIDE file, so the two toggles never interfere and work in any combination.
+
+Your normal border lives in config.kdl and is never edited. OVERRIDE, pulled
+in by config.kdl with `include optional=true`, exists only while focus mode is
+on. It is git-ignored, so toggling never dirties the dotfiles repo, and the
+state survives a reboot. The switch is animated the same way niri-gaps is:
+in-between values, each applied at once with `niri msg action load-config-file`.
+"""
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+NIRI = Path(__file__).resolve().parent
+OVERRIDE = NIRI / "focus-mode.kdl"
+
+DIM = 0.85       # opacity of windows you aren't using (1 = no dimming)
+DURATION = 0.22  # seconds for the whole transition
+STEPS = 12       # in-between frames (each reload takes about 11 ms)
+
+# Windows that already set their own opacity in rules.kdl; dimming them
+# here would replace that value, so they are left alone.
+EXCLUDE = [r"^dev\.noctalia\.Noctalia$"]
+
+HEADER = """\
+// Written by niri-focus (Super+Shift+G) while focus mode is on; deleted when off.
+// Not tracked by git. Delete it by hand to turn focus mode off.
+"""
+
+
+def normal_border_width():
+    """The border width set in config.kdl's layout (2 if none is found)."""
+    text = (NIRI / "config.kdl").read_text()
+    match = re.search(r"^\s*border\s*\{[^}]*?^\s*width\s+([\d.]+)", text, re.MULTILINE)
+    return float(match[1]) if match else 2.0
+
+
+def write_override(border, opacity):
+    # Width 0 still leaves niri drawing a border; at the end use `off`.
+    border_line = "off" if border <= 0 else f"width {border:g}"
+    excludes = "".join(f'    exclude app-id=r#"{a}"#\n' for a in EXCLUDE)
+    text = (f"{HEADER}layout {{\n    border {{\n        {border_line}\n    }}\n}}\n\n"
+            f"window-rule {{\n    match is-active=false\n{excludes}"
+            f"    opacity {opacity:.3f}\n"
+            # Blur every dimmed window, not just the ones rules.kdl already
+            # blurs, so they all look equally frosted.
+            f"    background-effect {{\n        blur true\n    }}\n}}\n")
+    # Write then rename, so niri never reads a half-written file.
+    tmp = OVERRIDE.with_suffix(".tmp")
+    tmp.write_text(text)
+    os.replace(tmp, OVERRIDE)
+
+
+def reload():
+    subprocess.run(["niri", "msg", "action", "load-config-file"],
+                   check=False, capture_output=True)
+
+
+def ease(t):
+    """Ease in-out cubic: slow at both ends, quick in the middle."""
+    return 4 * t**3 if t < 0.5 else 1 - (-2 * t + 2) ** 3 / 2
+
+
+def animate(border_from, border_to, opacity_from, opacity_to):
+    start = time.monotonic()
+    for step in range(1, STEPS + 1):
+        k = ease(step / STEPS)
+        write_override(round(border_from + (border_to - border_from) * k),
+                       opacity_from + (opacity_to - opacity_from) * k)
+        reload()
+        wait = start + DURATION * step / STEPS - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+
+
+def notify(message):
+    # The synchronous hint makes a quick double press replace the popup
+    # instead of stacking two of them.
+    subprocess.Popen(
+        ["notify-send", "-a", "niri-focus", "-t", "1500",
+         "-h", "string:x-canonical-private-synchronous:niri-focus",
+         "Focus mode", message],
+    )
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in ("toggle", "status"):
+        sys.exit(__doc__)
+    on = OVERRIDE.exists()
+    if sys.argv[1] == "status":
+        print("on" if on else "off")
+        return
+
+    border = normal_border_width()
+    if on:
+        notify("Off")
+        animate(0, border, DIM, 1.0)
+        # Last frame already shows the normal look; drop the override.
+        OVERRIDE.unlink()
+        reload()
+    else:
+        notify("On")
+        animate(border, 0, 1.0, DIM)
+
+
+if __name__ == "__main__":
+    main()

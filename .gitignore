@@ -14,3 +14,11 @@
 # Obsidian workspace state
 docs/bubs_notes/.obsidian/workspace.json
 __pycache__/
+
+# niri-gaps toggle state (Super+G)
+.config/niri/gaps-off.kdl
+.config/niri/gaps-off.tmp
+
+# niri-focus toggle state (Super+Shift+G)
+.config/niri/focus-mode.kdl
+.config/niri/focus-mode.tmp

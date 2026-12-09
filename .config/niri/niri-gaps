@@ -1,64 +1,107 @@
 #!/usr/bin/env python3
-"""Toggle tile gaps and rounded corners, persistently, by editing the config.
+"""Toggle tile gaps and rounded corners off and on, with a smooth animation.
 
-  niri-gaps toggle   zero gaps + corner radius, or restore both
+  niri-gaps toggle   switch between no gaps/square corners and your normal look
+  niri-gaps status   print "off" or "on"
 
-Each old value is remembered in a trailing comment on its own line, so it
-survives a reboot and picks up whatever you last set the value to. `gaps`
-decides the direction, so the two settings can't drift out of sync.
+Your normal values live in config.kdl (`gaps`) and rules.kdl
+(`geometry-corner-radius`) and are never touched. The override file below,
+pulled in last by config.kdl with `include optional=true`, wins over them:
+it exists while gaps are off and is deleted when they are back on. It is
+git-ignored, so toggling never dirties the dotfiles repo, and the state
+survives a reboot.
+
+To animate, the override is rewritten with in-between values a few times a
+frame apart, each followed by `niri msg action load-config-file` so niri
+applies it at once instead of waiting to notice the file changed.
 """
+import os
 import re
+import subprocess
 import sys
+import time
 from pathlib import Path
 
-NIRI = Path.home() / ".config/niri"
-# (file, setting) pairs to zero out together. `gaps` must come first: it is
-# the one consulted to decide whether we are turning the effect on or off.
-TARGETS = [
-    (NIRI / "config.kdl", "gaps"),
-    (NIRI / "rules.kdl", "geometry-corner-radius"),
-]
-LINE = re.compile(
-    r"^(?P<indent>\s*)(?P<name>{})\s+(?P<value>[\d.][\d. ]*?)"
-    r"\s*(?://\s*niri-gaps restore=(?P<restore>.+?)\s*)?$"
-)
+NIRI = Path(__file__).resolve().parent
+OVERRIDE = NIRI / "gaps-off.kdl"
+
+DURATION = 0.22  # seconds for the whole transition
+STEPS = 12       # in-between frames (each reload takes about 11 ms)
+
+HEADER = """\
+// Written by niri-gaps (Super+G) while gaps are off; deleted when they are back.
+// Not tracked by git. Delete it by hand to get your normal gaps back.
+"""
 
 
-def find(path, name):
-    """Return (lines, index, match) for the first `name` line in path."""
-    lines = path.read_text().splitlines()
-    pattern = re.compile(LINE.pattern.format(re.escape(name)))
-    for i, line in enumerate(lines):
-        match = pattern.match(line)
-        if match:
-            return lines, i, match
-    sys.exit(f"no `{name}` line found in {path}")
+def normal(path, name, default):
+    """The value `name` is set to in path (the first plain, uncommented line)."""
+    match = re.search(rf"^\s*{name}\s+([\d.]+)", path.read_text(), re.MULTILINE)
+    return float(match[1]) if match else default
 
 
-def sharpen():
-    """True if we should zero the values, False if we should restore them."""
-    _, _, match = find(*TARGETS[0])
-    if match["restore"] is not None:
-        return False
-    if match["value"].strip() == "0":
-        sys.exit("gaps are already 0 in the config; set a real value to toggle against")
-    return True
+def write_override(gaps, radius):
+    text = (f"{HEADER}layout {{\n    gaps {gaps:g}\n}}\n\n"
+            f"window-rule {{\n    geometry-corner-radius {radius:g}\n}}\n")
+    # Write then rename, so niri never reads a half-written file.
+    tmp = OVERRIDE.with_suffix(".tmp")
+    tmp.write_text(text)
+    os.replace(tmp, OVERRIDE)
+
+
+def reload():
+    subprocess.run(["niri", "msg", "action", "load-config-file"],
+                   check=False, capture_output=True)
+
+
+def ease(t):
+    """Ease in-out cubic: slow at both ends, quick in the middle."""
+    return 4 * t**3 if t < 0.5 else 1 - (-2 * t + 2) ** 3 / 2
+
+
+def animate(gaps_from, gaps_to, radius_from, radius_to):
+    start = time.monotonic()
+    for step in range(1, STEPS + 1):
+        k = ease(step / STEPS)
+        # Whole pixels: fractional gaps can make window edges shimmer.
+        write_override(round(gaps_from + (gaps_to - gaps_from) * k),
+                       round(radius_from + (radius_to - radius_from) * k))
+        reload()
+        wait = start + DURATION * step / STEPS - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+
+
+def notify(message):
+    # The synchronous hint makes a quick double press replace the popup
+    # instead of stacking two of them.
+    subprocess.Popen(
+        ["notify-send", "-a", "niri-gaps", "-t", "1500",
+         "-h", "string:x-canonical-private-synchronous:niri-gaps",
+         "Gaps", message],
+    )
 
 
 def main():
-    zero = sharpen()
-    for path, name in TARGETS:
-        lines, i, match = find(path, name)
-        if zero:
-            lines[i] = f"{match['indent']}{name} 0 // niri-gaps restore={match['value']}"
-        elif match["restore"] is not None:
-            lines[i] = f"{match['indent']}{name} {match['restore']}"
-        else:
-            continue  # already at its normal value; leave the line alone
-        path.write_text("\n".join(lines) + "\n")
+    if len(sys.argv) != 2 or sys.argv[1] not in ("toggle", "status"):
+        sys.exit(__doc__)
+    off = OVERRIDE.exists()
+    if sys.argv[1] == "status":
+        print("off" if off else "on")
+        return
+
+    gaps = normal(NIRI / "config.kdl", "gaps", 16)
+    radius = normal(NIRI / "rules.kdl", "geometry-corner-radius", 0)
+    if off:
+        notify("On")
+        animate(0, gaps, 0, radius)
+        # Last frame already shows the normal values; drop the override.
+        OVERRIDE.unlink()
+        reload()
+    else:
+        notify("Off")
+        animate(gaps, 0, radius, 0)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] != "toggle":
-        sys.exit(__doc__)
     main()

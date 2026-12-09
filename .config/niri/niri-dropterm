@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Slide-down Claude Code terminal. Bound to Mod+Grave.
+# The slide is niri's own window-movement animation: one move-floating-window
+# call each way (it opens above the screen via the window rule in rules.kdl). Niri won't push a window fully
+# off-screen, so hiding slides it up and then closes the kitty window. Claude
+# runs inside a tmux session ("dropterm"), so it keeps running while hidden and
+# showing reattaches to it. If that tmux session is gone (e.g. after a reboot),
+# the drop-down's own Claude conversation (fixed ID) is resumed from disk.
+TOP=8          # resting gap below the bar (px)
+CLOSE_DELAY=0.3   # let the slide-up finish before closing (seconds)
+SID_FILE="$HOME/.local/state/niri-dropterm-session"
+
+wid() { niri msg --json windows | jq -r '[.[] | select(.app_id=="dropterm")][0].id // empty'; }
+# current top edge and height, in workspace-view coords (0 = just below the bar)
+geom() { niri msg --json windows | jq -r --argjson id "$1" '.[] | select(.id==$id) | "\(.layout.tile_pos_in_workspace_view[1] | floor) \(.layout.window_size[1])"'; }
+
+# slide <id> <distance in px, + down / - up>: one move, niri animates it
+slide() {
+  [ "$2" -eq 0 ] && return
+  niri msg action move-floating-window --id "$1" --y "$([ "$2" -gt 0 ] && echo "+$2" || echo "$2")" >/dev/null
+}
+
+id=$(wid)
+
+if [ -n "$id" ]; then
+  # hide: slide up (niri stops it partway), then close
+  read -r y h < <(geom "$id")
+  slide "$id" $(( -(y + h) ))
+  sleep "$CLOSE_DELAY"
+  niri msg action close-window --id "$id" >/dev/null
+  exit 0
+fi
+
+# show: its own session, created once, resumed after that
+[ -s "$SID_FILE" ] || { mkdir -p "$(dirname "$SID_FILE")"; cat /proc/sys/kernel/random/uuid > "$SID_FILE"; }
+sid=$(cat "$SID_FILE")
+if ls "$HOME"/.claude/projects/*/"$sid".jsonl >/dev/null 2>&1; then
+  cmd=(claude --resume "$sid")
+else
+  cmd=(claude --session-id "$sid")
+fi
+
+# -A: attach if the tmux session exists (cmd ignored), otherwise create it
+kitty --class dropterm -o confirm_os_window_close=0 -d "$HOME" \
+  -e tmux new-session -A -s dropterm -c "$HOME" "${cmd[@]}" >/dev/null 2>&1 &
+(sleep 0.3; tmux set-option -t dropterm status off >/dev/null 2>&1) &   # no tmux bar in the drop-down
+for _ in $(seq 60); do id=$(wid); [ -n "$id" ] && break; sleep 0.05; done
+[ -z "$id" ] && exit 1
+read -r y h < <(geom "$id")
+niri msg action focus-window --id "$id" >/dev/null
+slide "$id" $((TOP - y))

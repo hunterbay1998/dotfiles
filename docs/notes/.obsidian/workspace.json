@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Arch/Arch.md",
+                "file": "Arch/samba.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Arch"
+              "title": "samba"
             }
           }
         ]
@@ -186,6 +186,13 @@
   },
   "active": "fc11f60b5d727523",
   "lastOpenFiles": [
+    "Arch/ssh.md",
+    "Arch/sed.md",
+    "Arch/sddm.md",
+    "Arch/samba.md",
+    "Arch/sshfs.md",
+    "Arch/systemd.md",
+    "Arch/Arch.md",
     "Arch/bluetooth.md",
     "Arch/kernel.md",
     "Arch/mounting.md",
@@ -207,21 +214,14 @@
     "Untitled 1.base",
     "python",
     "Untitled.base",
-    "Arch/ssh.md",
     "Arch/sshfs.md.tmp.6369.f6b6c01ca7bd",
     "Python/Functions.md",
-    "Arch/Arch.md",
     "Python/Lists.md",
     "Python/Lists.md.tmp.22687.8c1854fd36e6",
     "Python/Lists.md.tmp.22687.a2f92f006c74",
     "Bash/variables.md",
     "Python/Functions.md.tmp.22687.cd43068d39fd",
     "Bash/conditionals.md",
-    "Bash/loops.md",
-    "Arch/sddm.md",
-    "Arch/sshfs.md",
-    "Bash/patterns.md",
-    "Bash/Bash.md",
     "Untitled 1.canvas",
     "Untitled.canvas"
   ]

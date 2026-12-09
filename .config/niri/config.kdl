@@ -125,3 +125,9 @@ blur {
 hotkey-overlay {
     skip-at-startup
 }
+
+// Super+G (niri-gaps) writes this while gaps are off. Keep it last so it wins.
+include optional=true "gaps-off.kdl"
+
+// Super+Shift+G (niri-focus) writes this while focus mode is on (no borders, dim unfocused).
+include optional=true "focus-mode.kdl"
