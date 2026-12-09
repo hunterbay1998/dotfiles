@@ -8,6 +8,7 @@ Import it from a script in this folder with:  from ui import fzf, notify
 """
 import json
 import os
+import shlex
 import shutil
 import signal
 import subprocess
@@ -17,7 +18,34 @@ import rofi_mode
 
 FZF_BASE = ["--reverse", "--cycle", "--no-sort"]
 # Vim-style keys while holding Alt: j/k move, l goes in (like Enter), h goes back (like Esc).
+# They work in both modes below.
 VIM_KEYS = ["alt-j:down", "alt-k:up", "alt-l:accept", "alt-h:abort"]
+
+# Neovim-style modes. Menus open in NORMAL mode: the search box is hidden and
+# j/k move, l goes in (like Enter), h goes back (like Esc). i or / switches to
+# INSERT mode to type a search; Esc there returns to NORMAL instead of closing.
+NORMAL_KEYS = "j,k,l,h,i,/"
+
+
+def _mode_binds(prompt, enter_action, start_insert):
+    """fzf bindings and options for the NORMAL/INSERT modes."""
+    normal = f" {prompt} · NORMAL "
+    insert = f" {prompt} · INSERT "
+    to_insert = f"show-input+unbind({NORMAL_KEYS})+change-list-label:{insert}"
+    to_normal = f"hide-input+rebind({NORMAL_KEYS})+change-list-label:{normal}"
+    opts = ["--list-border", "top", "--list-label", insert if start_insert else normal]
+    if not start_insert:
+        opts.append("--no-input")
+    binds = [
+        "j:down", "k:up", "h:abort", f"l:{enter_action}",
+        f"i:{to_insert}", f"/:{to_insert}",
+        # Esc: back to NORMAL while typing, otherwise go back a menu as usual.
+        "esc:transform:[ \"$FZF_INPUT_STATE\" = hidden ] && echo abort || echo "
+        + shlex.quote(to_normal),
+    ]
+    if start_insert:
+        binds.append(f"start:unbind({NORMAL_KEYS})")
+    return opts, binds
 
 ROFI = False  # True: menus open in rofi (see the docstring above)
 EMBEDDED = False  # True: running inside control.py's rofi menu (set by control.py)
@@ -55,13 +83,15 @@ def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wra
                               bind=bind, preview=preview, timeout=timeout)
     bind = [b for b in bind or [] if not b.startswith("set:")]  # set: only the Quickshell menu has
     # Alt+L does whatever Enter does on this page (some pages give Enter their own action).
-    bind = VIM_KEYS + bind + ["alt-l:" + b[len("enter:"):] for b in bind if b.startswith("enter:")]
-    cmd = ["fzf", "--prompt", f"{prompt} > ", "--height", height,
-           *(a for a in FZF_BASE if not (rank and a == "--no-sort"))]
+    enter = next((b[len("enter:"):] for b in bind if b.startswith("enter:")), "accept")
     # control.py's search opens a page with CONTROL_QUERY set: type it into the page's
     # first menu so the setting you searched for is already picked out. Popped, so
-    # submenus (and preview commands) don't inherit it.
+    # submenus (and preview commands) don't inherit it. Such a page opens in INSERT mode.
     query = os.environ.pop("CONTROL_QUERY", "")
+    mode_opts, mode_binds = _mode_binds(prompt, enter, start_insert=bool(query))
+    bind = VIM_KEYS + mode_binds + bind + ["alt-l:" + enter]
+    cmd = ["fzf", "--prompt", f"{prompt} > ", "--height", height, *mode_opts,
+           *(a for a in FZF_BASE if not (rank and a == "--no-sort"))]
     if query:
         cmd += ["--query", query]
     if keyed:
