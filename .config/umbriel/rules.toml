@@ -23,6 +23,8 @@ default_floating = true
 match.app_id = "^kitty$"
 match.title = "^update\\.py$"
 default_floating = true
+# Blur the live tiles behind it, not just the wallpaper
+blur_optimized = false
 default_floating_size_px = { width = 800, height = 500 }
 
 # control.py in kitty (Mod+S)
@@ -30,6 +32,8 @@ default_floating_size_px = { width = 800, height = 500 }
 match.app_id = "^kitty$"
 match.title = "^control\\.py$"
 default_floating = true
+# Blur the live tiles behind it, not just the wallpaper
+blur_optimized = false
 default_floating_size_px = { width = 800, height = 500 }
 
 # Noctalia windows (from Umbriel's starter config)
@@ -73,7 +77,9 @@ default_pinned = true
 [[window_rule]]
 match.app_id = "^keybinds$"
 default_floating = true
-default_floating_size_px = { width = 400, height = 500 }
+# Blur the live tiles behind it, not just the wallpaper
+blur_optimized = false
+default_floating_size_px = { width = 1000, height = 650 }
 
 [[window_rule]]
 match.app_id = "^shelly$"
@@ -84,18 +90,27 @@ default_floating_size_px = { width = 700, height = 400 }
 [[window_rule]]
 match.app_id = "^nvpn$"
 default_floating = true
+# Blur the live tiles behind it, not just the wallpaper
+blur_optimized = false
 default_floating_size_px = { width = 760, height = 460 }
 
 # Web links (fzf menu, Mod+Shift+Space)
 [[window_rule]]
 match.app_id = "^weblinks$"
 default_floating = true
+# Blur the live tiles behind it, not just the wallpaper
+blur_optimized = false
 default_floating_size_px = { width = 760, height = 460 }
 
 # yazi (Mod+E) + btop: tiled, but open as a full-width column (not maximized)
 [[window_rule]]
 match.app_id = "^(yazi|btop)$"
 default_scrolling_extent = 1
+
+# VS Code (Code - OSS): open maximized, like Mod+F
+[[window_rule]]
+match.app_id = "^code-oss$"
+default_maximize = true
 
 # Claude desktop: don't let it grab the keyboard and block keybinds
 [[window_rule]]
