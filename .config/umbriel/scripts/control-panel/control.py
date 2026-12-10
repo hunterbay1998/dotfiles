@@ -219,15 +219,17 @@ def main():
 
     while True:
         found = scripts()
-        width = max((len(p.stem) for p in found), default=5) + 2
-        items = [f"{p.name}\t{p.stem.capitalize():<{width}} {(docstring(p).splitlines() or [''])[0]}"
+        # Search matches only the page name (the first column), not the description.
+        width = max((len(title(p)) for p in found), default=5) + 2
+        items = [f"{p.name}\t{title(p):<{width}}\t{(docstring(p).splitlines() or [''])[0]}"
                  for p in found]
-        items.append(f"__power\t{'Power':<{width}} Lock, suspend, log out, reboot, shut down")
+        items.append(f"__power\t{'Power':<{width}}\tLock, suspend, log out, reboot, shut down")
 
         status = status_line()
         _, choice = fzf(items, "Control", header=(f"{status}\n" if status else "")
                         + "Type to search · Enter: open · Esc: quit",
                         preview=f"{sys.executable} {SELF} --preview {{1}}", keyed=True, rank=True,
+                        names_only=True,
                         height="100%", list_height=60)
         if choice is None:
             return

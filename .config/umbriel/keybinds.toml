@@ -16,8 +16,11 @@
 "Mod+Shift+Grave" = { action = "window-move-to-scratchpad", repeat = false }
 "Mod+Ctrl+Grave" = { action = "window-restore-from-scratchpad", repeat = false }
 "Mod+Return" = { action = "spawn kitty", repeat = false }
+# Drop-down terminal (dropkitty): show/hide, keeps the shell session
+"Mod+D" = { action = "spawn ~/.local/state/noctalia/plugins/materialized/community/dropkitty/bin/dropkitty toggle", repeat = false }
 "Mod+E" = "spawn kitty --class yazi -e yazi"
-"Mod+Shift+E" = "spawn nautilus"
+"Mod+Shift+E" = "spawn luciole"
+"Mod+Shift+B" = "spawn kitty --class btop -e btop"
 
 # Control-panel menus in fzf, each in its own floating kitty window
 "Mod+S" = "spawn kitty -T control.py -e python3 /home/bailey/.config/umbriel/scripts/control-panel/control.py"

@@ -9,7 +9,7 @@
 
 # Terminals and fzf menus: frosted glass
 [[window_rule]]
-match.app_id = "^(kitty|yazi|nvpn|keybinds|weblinks)$"
+match.app_id = "^(kitty|yazi|btop|nvpn|keybinds|weblinks)$"
 blur = true
 
 # update.sh in kitty
@@ -92,6 +92,11 @@ match.app_id = "^weblinks$"
 default_floating = true
 default_floating_size_px = { width = 760, height = 460 }
 
+# yazi (Mod+E) + btop: tiled, but open as a full-width column (not maximized)
+[[window_rule]]
+match.app_id = "^(yazi|btop)$"
+default_scrolling_extent = 1
+
 # Claude desktop: don't let it grab the keyboard and block keybinds
 [[window_rule]]
 match.app_id = "^com\\.anthropic\\.Claude$"
@@ -99,7 +104,7 @@ allow_shortcuts_inhibit = false
 
 # Open these filling the screen edge to edge, like Mod+M
 [[window_rule]]
-match.app_id = "^(chromium|steam|discord|zed|btop|zathura|mpv|imv)$"
+match.app_id = "^(chromium|steam|discord|zed|zathura|mpv|imv)$"
 default_maximize_to_edges = true
 
 # Discord's updater splash: small and floating, not maximized
@@ -116,6 +121,14 @@ default_floating = true
 default_maximize_to_edges = false
 default_maximize = false
 default_floating_size_px = { width = 800, height = 550 }
+
+# Luciole file manager (Mod+Shift+E): floating, bigger than Nautilus
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.luciole$"
+default_floating = true
+default_maximize_to_edges = false
+default_maximize = false
+default_floating_size_px = { width = 1200, height = 800 }
 
 # ───────────────────────────────────────────────────────────────
 #  LAYER RULES
@@ -136,5 +149,11 @@ blur_optimized = false
 # Quickshell control-panel menus and the rofi glass backdrop
 [[layer_rule]]
 match.namespace = "^(control-qs|control-backdrop)$"
+blur = true
+blur_optimized = false
+
+# dropkitty drop-down terminal: blur the live windows behind it
+[[layer_rule]]
+match.namespace = "^kitty-quick-access$"
 blur = true
 blur_optimized = false

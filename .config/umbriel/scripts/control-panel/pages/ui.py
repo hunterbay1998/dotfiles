@@ -62,6 +62,7 @@ def enable_rofi():
 
 def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wrap",
         expect=None, multi=False, keyed=False, bind=None, timeout=None, rank=False,
+        names_only=False,
         height="60%", list_height=None):
     """Show items in fzf.
 
@@ -70,6 +71,8 @@ def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wra
     multi:  allow selecting several items; the choice is then a list.
     timeout: seconds before fzf is closed as if cancelled (used for "revert in 15s").
     rank:   best matches first while typing (the list keeps its order when the query is empty).
+    names_only: with keyed items as 'key<TAB>name<TAB>description', search only the
+            name, and only for the exact letters typed (no fuzzy matching).
     height: how much of the window fzf uses (the control menu uses "100%").
     list_height: percent of the window the list may use, while the preview keeps
             the full height (pads the space under the list with a blank footer).
@@ -95,7 +98,9 @@ def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wra
     if query:
         cmd += ["--query", query]
     if keyed:
-        cmd += ["--delimiter", "\t", "--with-nth", "2"]
+        cmd += ["--delimiter", "\t", "--with-nth", "2.." if names_only else "2"]
+    if names_only:
+        cmd += ["--nth", "1", "--exact"]
     if multi:
         cmd += ["--multi"]
     if header:

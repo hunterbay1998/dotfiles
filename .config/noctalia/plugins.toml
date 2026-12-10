@@ -7,6 +7,9 @@ links = [
     "Arch Wiki|https://wiki.archlinux.org"
 ]
 
+[plugin_settings."lowcache/dropkitty"]
+opacity = 1.0
+
 [plugins]
 enabled = [
     "jrohland/claudecode",

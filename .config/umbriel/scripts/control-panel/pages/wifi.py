@@ -212,7 +212,7 @@ def main():
 
 
 # One-word name in the control menu (Super+S)
-TITLE = "Wi-Fi"
+TITLE = "WiFi"
 
 # Shown in the control menu's search; picking one opens this page with it typed in.
 SEARCH = ['Connect to a hidden network', 'Turn Wi-Fi']
