@@ -53,7 +53,45 @@ setopt AUTO_PUSHD              # keep a directory stack
 setopt PUSHD_IGNORE_DUPS
 setopt INTERACTIVE_COMMENTS    # allow # comments at the prompt
 setopt NO_BEEP
-bindkey -e                     # emacs keys
+
+# ─── Vi mode ──────────────────────────────────────────────────────────────────
+bindkey -v                     # vi keys
+KEYTIMEOUT=1                   # 10ms Esc delay
+
+# Familiar shortcuts in Insert mode (Ctrl+R comes from fzf below)
+bindkey -M viins '^A' beginning-of-line
+bindkey -M viins '^E' end-of-line
+bindkey -M viins '^?' backward-delete-char   # backspace past where Insert began
+bindkey -M viins '^H' backward-delete-char
+
+# Text objects: ci", da(, yi', etc.
+autoload -Uz select-bracketed select-quoted
+zle -N select-quoted
+zle -N select-bracketed
+for km in viopp visual; do
+  for c in {a,i}${(s..)^:-\'\"\`\|,./:\;=+@}; do
+    bindkey -M $km $c select-quoted
+  done
+  for c in {a,i}${(s..)^:-'()[]{}<>bB'}; do
+    bindkey -M $km $c select-bracketed
+  done
+done
+unset km c
+
+# Normal mode Ctrl+V: edit the command line in $VISUAL (single key: `vv` can't
+# beat the 10ms KEYTIMEOUT, since `v` alone already enters visual mode)
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey -M vicmd '^V' edit-command-line
+
+# Cursor shape: block in Normal, beam in Insert. Uses hooks so it doesn't
+# clobber the zle-line-init/zle-keymap-select widgets p10k and plugins install.
+autoload -Uz add-zle-hook-widget
+_cursor_shape() {
+  if [[ $KEYMAP == vicmd ]]; then echo -ne '\e[2 q'; else echo -ne '\e[6 q'; fi
+}
+add-zle-hook-widget zle-keymap-select _cursor_shape
+add-zle-hook-widget zle-line-init     _cursor_shape
 
 # ─── Completion ───────────────────────────────────────────────────────────────
 autoload -Uz compinit && compinit
@@ -64,9 +102,10 @@ zstyle ':completion:*' group-name ''
 zstyle ':completion:*:descriptions' format '%F{#7aa2f7}%d%f' # blue group headings
 
 # ─── Aliases: rsync ───────────────────────────────────────────────────────────
-alias rs="rsync --compress --verbose --human-readable --partial --progress"
+# `command` stops the rsync alias below from expanding inside this one
+alias rs="command rsync --compress --verbose --human-readable --partial --progress"
 
-rss() { rsync -ah --partial --info=progress2 --rsh 'ssh -p 22' "bailey@server:$1" "${2:-.}" }
+rss() { rsync -ah --partial --info=progress2 "bailey@server:$1" "${2:-.}" }
 
 # ─── Aliases: pacman ──────────────────────────────────────────────────────────
 alias install="sudo pacman -S"
@@ -76,21 +115,23 @@ alias remove="sudo pacman -Rns"
 alias installed="pacman -Q"        # everything installed
 alias explicit="pacman -Qe"        # only what you asked for, not dependencies
 alias orphans="pacman -Qdt"        # dependencies nothing needs any more
-alias cleanup='sudo pacman -Rns $(pacman -Qdtq)'   # remove those orphans
+cleanup() {                        # remove those orphans
+  local orphans=(${(f)"$(pacman -Qdtq)"})
+  if (( $#orphans )); then sudo pacman -Rns $orphans; else echo "No orphans."; fi
+}
 
 # ─── Aliases: modern replacements ─────────────────────────────────────────────
-# grep and find are deliberately NOT aliased to rg/fd: the flags differ, so
-# `grep -r pat .` and `find . -name '*.ts'` would break. Type rg/fd directly.
+# grep, find, ps and du are deliberately NOT aliased to rg/fd/procs/dust: the
+# flags differ, so `grep -r pat .`, `ps aux` or `du -sh *` would break.
+# Type the new tools directly.
 command -v bat >/dev/null && alias cat='bat --paging=never'
 if command -v eza >/dev/null; then
   alias ls='eza --icons=auto --group-directories-first'
   alias ll='eza --icons=auto --group-directories-first -lah --git'
   alias lt='eza --icons=auto --tree --level=2'
 fi
-command -v dust  >/dev/null && alias du='dust'
 command -v duf   >/dev/null && alias df='duf'
 command -v btop  >/dev/null && alias top='btop'
-command -v procs >/dev/null && alias ps='procs'
 
 # ─── Aliases: git ─────────────────────────────────────────────────────────────
 alias gs='git status'
@@ -103,7 +144,6 @@ alias gd='git diff'
 
 # ─── Aliases: general ─────────────────────────────────────────────────────────
 alias c='clear'
-alias ..='cd ..'
 alias ...='cd ../..'
 alias py='python'
 alias reloadzsh="exec zsh"         # fresh shell; `source ~/.zshrc` would load plugins twice
@@ -119,8 +159,34 @@ command -v stow >/dev/null && \
 # ─── Plugins & tools (guarded — absent files are skipped silently) ────────────
 _zsh_plugin() { [[ -r $1 ]] && source $1 }
 
-#_zsh_plugin /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
-#ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#565f89'   # Tokyo Night comment grey
+# fzf-tab (AUR: `paru -S fzf-tab`): Tab completion menu becomes fzf, with previews.
+# Must load after compinit and BEFORE fzf's completion.zsh, autosuggestions and
+# syntax highlighting, so `**<Tab>` still works and Tab ends up bound to fzf-tab.
+if _zsh_plugin /usr/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh; then
+  zstyle ':completion:*' menu no                      # fzf-tab replaces menu select
+  zstyle ':completion:*:descriptions' format '[%d]'   # group names (fzf-tab drops colours)
+  zstyle ':fzf-tab:*' use-fzf-default-opts yes        # Tokyo Night colours + alt-j/alt-k
+  zstyle ':fzf-tab:*' switch-group '<' '>'            # flip between completion groups
+  zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always --icons=always $realpath'
+
+  # NORMAL/INSERT modes, like the Umbriel fzf menus (control-panel/pages/ui.py).
+  # Opens in NORMAL with the search box hidden: j/k move, l accepts, h cancels,
+  # i switches to INSERT to type a search, Esc goes back to NORMAL (or cancels
+  # from NORMAL). `/` stays fzf-tab's: accept a folder and keep completing in it.
+  () {
+    local keys='j,k,l,h,i'
+    local normal=' Tab · NORMAL ' insert=' Tab · INSERT '
+    local to_insert="show-input+unbind($keys)+change-list-label:$insert"
+    local to_normal="hide-input+rebind($keys)+change-list-label:$normal"
+    zstyle ':fzf-tab:*' fzf-flags --no-input --list-border=top --list-label="$normal" \
+      --bind='j:down,k:up,h:abort,l:accept' \
+      --bind="i:$to_insert" \
+      --bind="esc:transform:[ \"\$FZF_INPUT_STATE\" = hidden ] && echo abort || echo '$to_normal'"
+  }
+fi
+
+_zsh_plugin /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#565f89'   # Tokyo Night comment grey
 
 _zsh_plugin /usr/share/fzf/key-bindings.zsh    # Ctrl+R history, Ctrl+T files, Alt+C cd
 _zsh_plugin /usr/share/fzf/completion.zsh      # `**<Tab>` fuzzy completion
@@ -154,4 +220,6 @@ if [[ -r /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substri
   bindkey '^[[B' history-substring-search-down
   [[ -n ${terminfo[kcuu1]} ]] && bindkey "${terminfo[kcuu1]}" history-substring-search-up
   [[ -n ${terminfo[kcud1]} ]] && bindkey "${terminfo[kcud1]}" history-substring-search-down
+  bindkey -M vicmd 'k' history-substring-search-up     # Normal mode k/j too
+  bindkey -M vicmd 'j' history-substring-search-down
 fi
