@@ -27,6 +27,9 @@ autostart = [
 ]
 # Don't pop the keybind cheatsheet at startup
 show_cheatsheet = false
+# Let X11 apps (Steam, games) render at real pixels instead of being upscaled.
+# Needs an Umbriel restart to take effect.
+xwayland_native_resolution = true
 
 # ───────────────────────────────────────────────────────────────
 #  INPUT
