@@ -8,10 +8,6 @@ Keys:  Tab = select multiple   Ctrl-A = select all   Enter = update
 
 Install searches one source (Pacman, AUR or Flatpak) and installs what you pick.
 Keys:  Tab = pick several   Enter = install   Esc = back
-
-Run with --rofi (Mod+U) to pick in rofi instead: the menus pop up without a
-terminal, and kitty only opens to run the update or install you picked.
-Keys in rofi:  Enter = go   Esc = back
 """
 import json
 import os
@@ -265,7 +261,7 @@ def update_menu():
         run_updates(chosen, pending)
 
 
-def run_updates(chosen, pending=None):
+def run_updates(chosen, pending):
     """Update the chosen sources (with a snapper snapshot pair around them)."""
     available = available_sources()
     chosen = [k for k in chosen if k in available]
@@ -284,62 +280,11 @@ def run_updates(chosen, pending=None):
 
     failed = [l for l, ok in results.items() if not ok]
     if not failed:
-        if pending is None:  # started from rofi: re-check the sources that weren't updated
-            pending = check_pending({k: v for k, v in available.items() if k not in chosen})
         remember(sum(len(v) for k, v in pending.items() if k not in chosen))
     summary = ", ".join(f"{l} {'✗' if l in failed else '✓'}" for l in results)
     header("Done: " + summary)
     notify("Updates failed" if failed else "System updated", summary)
     input("\nPress Enter to close…")
-
-
-# ---------- rofi (Mod+U) ----------
-
-def in_kitty(*args):
-    """Run this script with args in a new kitty window, and return straight away."""
-    subprocess.Popen(["kitty", "-T", "update.py", "-e", sys.executable,
-                      os.path.abspath(__file__), *args], start_new_session=True)
-
-
-quick_notify = partial(ui.quick_notify, "Updates", "system-software-update")
-
-
-def rofi_update():
-    available = available_sources()
-    quick_notify("Checking for updates…")
-    pending = check_pending(available)
-    total = sum(len(v) for v in pending.values())
-    remember(total)
-    if not total:
-        return quick_notify("Everything is up to date")
-
-    items = [f"all\t{'Update all':<14} {count(total)}"]
-    items += [f"{k}\t{SOURCES[k][0]:<14} {count(len(v))}" for k, v in pending.items()]
-    chosen = ui.rofi(items, "Update", multi=True, keyed=True, mesg="Enter: update")
-    if chosen:
-        in_kitty("--run", *(list(pending) if "all" in chosen else chosen))
-
-
-def rofi_install():
-    available = {k: v for k, v in INSTALL.items() if shutil.which(v[1])}
-    src = ui.rofi([f"{k}\t{v[0]}" for k, v in available.items()], "Install from", keyed=True)
-    if src is None:
-        return
-    label, _, listing, _ = available[src]
-    chosen = ui.rofi(listing(), f"Install ({label})", multi=True, keyed=True,
-                     mesg="Type to search · Enter: install")
-    if chosen:
-        in_kitty("--install", src, *chosen)
-
-
-def rofi_main():
-    if not shutil.which("rofi"):
-        sys.exit("rofi not found in PATH")
-    choice = ui.rofi(["update\tUpdate", "install\tInstall"], "System", keyed=True)
-    if choice == "update":
-        rofi_update()
-    elif choice == "install":
-        rofi_install()
 
 
 def main():
@@ -363,13 +308,6 @@ if __name__ == "__main__":
         arg = sys.argv[1:2]
         if arg == ["--preview"]:
             preview(sys.argv[2])
-        elif arg == ["--rofi"]:
-            rofi_main()
-        elif arg == ["--run"]:  # update these sources: --run pacman aur flatpak
-            run_updates(sys.argv[2:])
-        elif arg == ["--install"]:  # --install pacman extra/vim extra/htop
-            run_install(sys.argv[2], sys.argv[3:])
-            input("\nPress Enter to close…")
         else:
             main()
     except KeyboardInterrupt:

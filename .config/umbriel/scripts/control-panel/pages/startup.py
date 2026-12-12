@@ -1,92 +1,109 @@
 #!/usr/bin/env python3
-"""Startup apps: what niri launches when you log in.
+"""Startup apps: what Umbriel launches when you log in (its autostart list).
 
-Switching one off comments the line out (so it's easy to switch back on);
+Switching one off comments its line out (so it's easy to switch back on);
 removing deletes it. Add an installed app or type any command. Every change
-is checked with `niri validate`. Login services are in the services menu
-(Ctrl-T there for user services).
+is checked with `umbriel config validate`, and applies from your next login.
+Login services are in the services menu (Ctrl-T there for user services).
 
 Keys:  Enter = on/off   Ctrl-D = remove   Ctrl-R = run it now   Esc = quit
 """
+import json
 import os
 import re
 import shlex
 import shutil
 import subprocess
 import sys
+import tomllib
 
-import niricfg
 import ui
+import umbrielcfg as cfg
 
 SELF = f"{shlex.quote(sys.executable)} {shlex.quote(os.path.abspath(__file__))}"
 HELP = "Enter: on/off · Ctrl-D: remove · Ctrl-R: run now · Esc: quit"
-LINE = re.compile(r"^(?P<off>//\s*)?(?P<cmd>spawn(?:-sh)?-at-startup)\s+(?P<args>\S.*?)\s*$")
-STRING = re.compile(r'"((?:\\.|[^"\\])*)"')
+TABLE = ["general"]
+START = re.compile(r"^\s*autostart\s*=\s*\[")
+# one entry per line inside the array:  "cmd",   or switched off:  # "cmd",
+ENTRY = re.compile(r'^(?P<indent>\s*)(?P<off>#\s*)?(?P<str>"(?:\\.|[^"\\])*")\s*,?\s*(?:#.*)?$')
 
 
-def kdl_quote(s):
-    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+def array_lines(lines):
+    """(first, last) line numbers of the autostart array in [general], or None."""
+    span = cfg.table_span(lines, TABLE)
+    if not span:
+        return None
+    for i in range(span[0] + 1, span[1]):
+        if START.match(lines[i]):
+            return i, cfg._value_end(lines, i)
+    return None
+
+
+def load():
+    """(file, lines, (first, last) or None). A one-line array is spread over lines first."""
+    f = cfg.find_file(TABLE)
+    lines = f.read_text().split("\n")
+    span = array_lines(lines)
+    if span and span[0] == span[1]:  # autostart = ["a", "b"]: one entry per line, please
+        indent = re.match(r"\s*", lines[span[0]])[0]
+        values = tomllib.loads("x = " + lines[span[0]].split("=", 1)[1].split("#")[0])["x"]
+        lines[span[0]:span[0] + 1] = ([f"{indent}autostart = ["]
+                                      + [f"{indent}    {json.dumps(v)}," for v in values] + [f"{indent}]"])
+        span = array_lines(lines)
+    return f, lines, span
 
 
 def entries():
-    """[{key, file, lineno, on, sh, args}] for every top-level startup line in the niri config."""
+    """[{key, lineno, on, cmd}] for every autostart entry, switched off ones included."""
+    _, lines, span = load()
     out = []
-    for f in niricfg.files():
-        try:
-            lines = f.read_text().splitlines()
-        except OSError:
-            continue
-        for i, line in enumerate(lines):
-            m = LINE.match(line)  # top level only: no indentation
-            if not m:
-                continue
-            args = [re.sub(r"\\(.)", r"\1", a) for a in STRING.findall(m["args"])]
-            if args:
-                out.append({"key": f"{f}:{i}", "file": f, "lineno": i, "on": not m["off"],
-                            "sh": m["cmd"] == "spawn-sh-at-startup", "args": args})
+    if span:
+        for i in range(span[0] + 1, span[1]):
+            m = ENTRY.match(lines[i])
+            if m:
+                out.append({"key": str(i), "lineno": i, "on": not m["off"], "cmd": json.loads(m["str"])})
     return out
 
 
 def label(e):
-    cmd = e["args"][0] if e["sh"] else shlex.join(e["args"])
-    return f"{'●' if e['on'] else '○'} {cmd[:80]}" + ("" if e["on"] else "  (off)")
+    return f"{'●' if e['on'] else '○'} {e['cmd'][:80]}" + ("" if e["on"] else "  (off)")
 
 
 def rows():
-    out = [f"{e['key']}\t{label(e)}" for e in entries()]
-    return out + ["__add\t  Add a startup app…"]
+    return [f"{e['key']}\t{label(e)}" for e in entries()] + ["__add\t  Add a startup app…"]
 
 
 def edit_line(key, change):
     """change(line) -> new line, or None to delete it. Validated before keeping."""
+    f, lines, _ = load()
     e = next((e for e in entries() if e["key"] == key), None)
     if not e:
         return False, "That entry changed, try again"
-    lines = e["file"].read_text().split("\n")
     new = change(lines[e["lineno"]])
     if new is None:
         del lines[e["lineno"]]
     else:
         lines[e["lineno"]] = new
-    return niricfg.write(e["file"], "\n".join(lines))
+    return cfg.write({f: "\n".join(lines)})
 
 
 def toggle(key):
     def flip(line):
-        return line.split("//", 1)[1].lstrip() if line.lstrip().startswith("//") else "// " + line
-    ok, msg = edit_line(key, flip)
+        m = ENTRY.match(line)
+        if m["off"]:
+            return m["indent"] + line[len(m["indent"]) + len(m["off"]):]
+        return m["indent"] + "# " + line[len(m["indent"]):]
     e = next((e for e in entries() if e["key"] == key), None)
-    return (f"{shlex.join(e['args'])[:50]}: {'on' if e['on'] else 'off'} (from next login)"
-            if ok and e else msg)
+    ok, msg = edit_line(key, flip)
+    return (f"{e['cmd'][:50]}: {'off' if e['on'] else 'on'} (from next login)" if ok and e else msg)
 
 
 def run_now(key):
     e = next((e for e in entries() if e["key"] == key), None)
     if not e:
         return "Not found"
-    cmd = ["niri", "msg", "action", "spawn-sh" if e["sh"] else "spawn", "--", *e["args"]]
-    subprocess.run(cmd, capture_output=True)
-    return f"Started {e['args'][0][:50]}"
+    subprocess.run(["umbriel", "msg", "spawn", e["cmd"]], capture_output=True)
+    return f"Started {e['cmd'][:50]}"
 
 
 def press(key, row):
@@ -104,7 +121,7 @@ def press(key, row):
 # ---------- adding ----------
 
 def desktop_apps():
-    """(name, args) for installed apps, from their .desktop files."""
+    """(name, command) for installed apps, from their .desktop files."""
     import defaults  # reuse the .desktop reader from the default-apps menu
     out = []
     for did, a in defaults.apps().items():
@@ -115,42 +132,39 @@ def desktop_apps():
         except ValueError:
             continue
         if args:
-            out.append((a["name"], args))
+            out.append((a["name"], shlex.join(args)))
     return sorted(out, key=lambda na: na[0].lower())
 
 
 def add():
     apps = desktop_apps()
-    items = ["__type\t  Type a command…"] + [f"{i}\t{n}  ({shlex.join(a)[:60]})"
-                                            for i, (n, a) in enumerate(apps)]
+    items = ["__type\t  Type a command…"] + [f"{i}\t{n}  ({c[:60]})" for i, (n, c) in enumerate(apps)]
     _, choice = ui.fzf(items, "Add", keyed=True, header="Enter: add · Esc: back")
     if choice is None:
         return ""
     if choice == "__type":
         try:
-            text = input("Command to run at login: ").strip()
+            cmd = input("Command to run at login: ").strip()
         except EOFError:
             return ""
-        try:
-            args = shlex.split(text)
-        except ValueError as err:
-            return f"Couldn't read that command: {err}"
-        if not args:
+        if not cmd:
             return ""
     else:
-        args = apps[int(choice)][1]
-    line = "spawn-at-startup " + " ".join(kdl_quote(a) for a in args)
-    f = niricfg.MAIN
-    lines = f.read_text().split("\n")
-    # after the last startup line in config.kdl, else at the end
-    last = max((i for i, l in enumerate(lines) if LINE.match(l)), default=len(lines) - 1)
-    lines.insert(last + 1, line)
-    ok, msg = niricfg.write(f, "\n".join(lines))
-    return f"Added {shlex.join(args)[:60]} (from next login)" if ok else msg
+        cmd = apps[int(choice)][1]
+    f, lines, span = load()
+    if span:  # before the closing ], indented like the other entries
+        last = next((l for l in reversed(lines[span[0] + 1:span[1]]) if ENTRY.match(l)), None)
+        indent = ENTRY.match(last)["indent"] if last else "    "
+        lines.insert(span[1], f"{indent}{json.dumps(cmd)},")
+        text = "\n".join(lines)
+    else:
+        text = cfg.set_line("\n".join(lines), TABLE, "autostart", f"[\n    {json.dumps(cmd)},\n]")
+    ok, msg = cfg.write({f: text})
+    return f"Added {cmd[:60]} (from next login)" if ok else msg
 
 
 def main():
-    for tool in ("fzf", "niri"):
+    for tool in ("fzf", "umbriel"):
         if not shutil.which(tool):
             sys.exit(f"{tool} not found in PATH")
     status = ""
@@ -166,7 +180,7 @@ def main():
             status = add()
         elif key == "ctrl-d":
             e = next((e for e in entries() if e["key"] == choice), None)
-            if e and ui.confirm(f"Remove {e['args'][0][:40]}?", "Yes, remove it from startup"):
+            if e and ui.confirm(f"Remove {e['cmd'][:40]}?", "Yes, remove it from startup"):
                 ok, msg = edit_line(choice, lambda line: None)
                 status = "Removed" if ok else msg
 

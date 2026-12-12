@@ -54,8 +54,6 @@ def add(links):
 
 
 def open_link(url):
-    if ui.ROFI:
-        ui.rofi_mode.SESSION.close()  # get the menu out of the way before the browser shows
     subprocess.Popen(["xdg-open", url], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                      stderr=subprocess.DEVNULL, start_new_session=True)
     ui.close_all()

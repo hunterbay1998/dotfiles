@@ -5,8 +5,6 @@ Features: country/city picker, favourites + recents, settings toggles,
 desktop notifications on connect/disconnect.
 
 Keys in the location picker:  Enter = connect   Ctrl-S = star/unstar favourite
-
-Run with --rofi (Mod+N) to show the menus in rofi instead of a terminal.
 """
 import json
 import os
@@ -88,9 +86,6 @@ def connect(loc=None):
     """loc is 'Country' or 'Country/City' (underscored), or None for quick connect."""
     args = loc.split("/") if loc else []
     print(f"Connecting to {pretty(loc) if loc else 'fastest server'}...")
-    if ui.ROFI:  # no terminal to print to: say something while nordvpn connects
-        ui.quick_notify("NordVPN", "network-vpn",
-                        f"Connecting to {pretty(loc) if loc else 'fastest server'}…")
     out = nord("connect", *args)
     s = status_dict()
     if s.get("Status") == "Connected":
@@ -175,17 +170,8 @@ def settings_menu():
 
 # ---------- main ----------
 
-def status_line():
-    """'VPN: connected to London, United Kingdom · 1.2.3.4' or 'VPN: disconnected', for rofi's header."""
-    s = status_dict()
-    if s.get("Status") != "Connected":
-        return "VPN: disconnected"
-    where = ", ".join(x for x in (s.get("City"), s.get("Country")) if x)
-    return f"VPN: connected to {where} · {s.get('IP', '')}"
-
-
 def main():
-    for tool in ("nordvpn", "rofi" if ui.ROFI else "fzf"):
+    for tool in ("nordvpn", "fzf"):
         if not shutil.which(tool):
             sys.exit(f"{tool} not found in PATH")
 
@@ -197,8 +183,7 @@ def main():
     }
     while True:
         _, choice = fzf(list(actions), "NordVPN", preview="nordvpn status",
-                        preview_window="right,45%,wrap",
-                        header=status_line() if ui.ROFI else "")
+                        preview_window="right,45%,wrap")
         if choice is None:
             return
         actions[choice]()

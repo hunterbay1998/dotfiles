@@ -8,18 +8,12 @@ appears in the menu. When a script exits you land back in this menu
 
 Keys:  Enter = run   Esc = quit (or go back from a submenu)
 
-Run with --power (Super+Escape) for just the power menu, in rofi.
-
-Run with --rofi (Mod+S) to pick from rofi instead: each page shows as one word
-(its TITLE, or its file name). Pages run inside this process, in the same rofi
-window, so moving between menus doesn't flicker; only commands that need a
-terminal open in kitty (see pages/rofi_mode.py). Esc in a page brings you back here.
+Run with --power for just the power menu.
 """
 import ast
 import json
 import os
 import re
-import runpy
 import shutil
 import subprocess
 import sys
@@ -39,7 +33,7 @@ from ui import fzf, run_interruptible
 POWER = {
     "Lock": (["loginctl", "lock-session"], False),
     "Suspend": (["systemctl", "suspend"], False),
-    "Log out": (["niri", "msg", "action", "quit", "--skip-confirmation"], True),
+    "Log out": (["umbriel", "msg", "session-quit", "skip-confirmation"], True),
     "Reboot": (["systemctl", "reboot"], True),
     "Shut down": (["systemctl", "poweroff"], True),
 }
@@ -175,44 +169,6 @@ def power_menu(choice=None):
     subprocess.run(cmd)
 
 
-def run_page(path):
-    """Run a page in this process (same rofi window), as if started with --rofi.
-    Returns True if the page asked to close the whole menu (ui.close_all)."""
-    old_argv = sys.argv
-    sys.argv = [str(path), "--rofi"]
-    try:
-        runpy.run_path(str(path), run_name="__main__")
-    except SystemExit as e:
-        if e.code == ui.CLOSE:
-            return True
-        if isinstance(e.code, str):
-            print(e.code)  # e.g. "fzf not found": shows in the next menu
-    except KeyboardInterrupt:
-        pass
-    except Exception as e:  # a broken page shouldn't take the menu down with it
-        print(f"{path.stem} stopped: {e}")
-    finally:
-        sys.argv = old_argv
-
-
-def rofi_main():
-    if not shutil.which("rofi"):
-        sys.exit("rofi not found in PATH")
-    ui.enable_rofi()  # power menu and its confirm open in rofi too
-    ui.EMBEDDED = True
-    while True:
-        items = [f"{p.name}\t{title(p)}" for p in scripts()] + ["__power\tPower"]
-        choice = ui.rofi(items, "Control", keyed=True)
-        if choice is None:
-            return
-        if choice == "__power":
-            power_menu()
-            continue
-        # close when the page asks to, or after update (it hands over to kitty)
-        if run_page(HERE / choice) or choice == "update.py":
-            return  # update hands over to a kitty window; don't pop back over it
-
-
 def main():
     if not shutil.which("fzf"):
         sys.exit("fzf not found in PATH")
@@ -304,10 +260,7 @@ if __name__ == "__main__":
     try:
         if sys.argv[1:2] == ["--preview"]:
             preview(sys.argv[2])
-        elif sys.argv[1:2] == ["--rofi"]:
-            rofi_main()
-        elif sys.argv[1:2] == ["--power"]:  # Super+Escape: just the power menu, in rofi
-            ui.enable_rofi()
+        elif sys.argv[1:2] == ["--power"]:  # just the power menu
             power_menu()
         else:
             main()

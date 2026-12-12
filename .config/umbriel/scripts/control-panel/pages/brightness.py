@@ -54,48 +54,29 @@ def kbd_step(levels):
 
 
 def rows():
-    """Rows as text for fzf/rofi; ui.slider/ui.switch add the Quickshell menu's controls."""
+    """The rows, as text for fzf."""
     out = []
     screen, _ = light()
     if screen is not None:
-        out.append(f"screen\t{'Screen brightness':<24} ← {bar(screen)} {screen:>3}% →"
-                   + ui.slider("Screen brightness", screen, 1, 100, 5, f"{screen}%",
-                             native={"run": ["noctalia", "msg", "brightness-set", "{}"]}))
+        out.append(f"screen\t{'Screen brightness':<24} ← {bar(screen)} {screen:>3}% →")
     kbd, levels = light(KBD)
     if kbd is not None:
         text = ['off', 'low', 'high'][min(2, round(kbd / 50))] if levels == 2 else f'{kbd}%'
-        out.append(f"kbd\t{'Keyboard light':<24} ← {text} →"
-                   + ui.slider("Keyboard light", kbd, 0, 100, kbd_step(levels), f"{kbd}%",
-                             native={"run": ["noctalia", "msg", "keyboard-backlight-set", "{}"]}))
+        out.append(f"kbd\t{'Keyboard light':<24} ← {text} →")
     night = cfg('nightlight.enabled') == 'true'
-    out.append(f"night\t{'Night light schedule':<24} → {'on' if night else 'off'}"
-               + ui.switch("Night light schedule", night))
+    out.append(f"night\t{'Night light schedule':<24} → {'on' if night else 'off'}")
     now = cfg('nightlight.force') == 'true'
-    out.append(f"night-now\t{'Night light right now':<24} → {'on' if now else 'off'}"
-               + ui.switch("Night light right now", now))
+    out.append(f"night-now\t{'Night light right now':<24} → {'on' if now else 'off'}")
     temp = int(cfg("nightlight.temperature_night") or 4000)
-    out.append(f"warmth\t{'Night light warmth':<24} ← {temp} K →  (lower = warmer)"
-               + ui.slider("Night light warmth", temp, 2500, 6000, 250, f"{temp} K",
-                             native={"run": ["noctalia", "msg", "config-set", "nightlight.temperature_night", "{}"]}))
+    out.append(f"warmth\t{'Night light warmth':<24} ← {temp} K →  (lower = warmer)")
     dnd = (noctalia('notification-dnd-status') or 'off') == 'on'
-    out.append(f"dnd\t{'Do not disturb':<24} → {'on' if dnd else 'off'}" + ui.switch("Do not disturb", dnd))
+    out.append(f"dnd\t{'Do not disturb':<24} → {'on' if dnd else 'off'}")
     out.append(f"caffeine\t{'Keep awake (caffeine)':<24}   toggle: stops the screen locking/sleeping")
     return out
 
 
 def press(key, row):
     msg = ""
-    if key == "set":  # a slider dragged in the Quickshell menu
-        v = round(ui.control_value())
-        if row == "screen":
-            noctalia("brightness-set", str(max(1, min(100, v))))
-        elif row == "kbd":
-            noctalia("keyboard-backlight-set", str(max(0, min(100, v))))
-        elif row == "warmth":
-            noctalia("config-set", "nightlight.temperature_night", str(max(2500, min(6000, v))))
-        else:
-            return "ignore"
-        return f"reload({SELF} --rows)"
     if row == "screen" and key in ("left", "right"):
         v, _ = light()
         v = max(1, min(100, (v or 0) + (5 if key == "right" else -5)))  # never fully black
@@ -135,7 +116,7 @@ def main():
         if not shutil.which(tool):
             sys.exit(f"{tool} not found in PATH")
     ui.fzf(rows(), "Brightness", keyed=True, header=HELP,
-           bind=[f"{k}:transform({SELF} --press {k} {{1}})" for k in ("enter", "left", "right", "set")])
+           bind=[f"{k}:transform({SELF} --press {k} {{1}})" for k in ("enter", "left", "right")])
 
 
 # Shown in the control menu's search; picking one opens this page with it typed in.

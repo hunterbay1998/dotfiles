@@ -23,8 +23,6 @@ autostart = [
     "noctalia --daemon",
     "qs -d -n",
     "gnome-keyring-daemon --start --components=secrets",
-    # Quickshell menus (Super+…), hidden until needed
-    "qs -n -d -p /home/bailey/.config/umbriel/scripts/control-panel/quickshell",
     "kitty --start fastfetch",
 ]
 # Don't pop the keybind cheatsheet at startup

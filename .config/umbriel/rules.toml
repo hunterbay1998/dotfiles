@@ -161,12 +161,6 @@ blur_popups = true
 match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
 blur_optimized = false
 
-# Quickshell control-panel menus and the rofi glass backdrop
-[[layer_rule]]
-match.namespace = "^(control-qs|control-backdrop)$"
-blur = true
-blur_optimized = false
-
 # dropkitty drop-down terminal: blur the live windows behind it
 [[layer_rule]]
 match.namespace = "^kitty-quick-access$"

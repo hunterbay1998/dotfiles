@@ -2,7 +2,7 @@
 """Wallpaper, theme mode, colour scheme, window gaps and borders.
 
 The wallpaper picker shows the images themselves in the preview (kitty).
-Gaps and border width are written to the niri config and apply instantly;
+Gaps and border width are written to the Umbriel config and apply instantly;
 theme mode, gaps, borders and the bar change in place.
 
 Keys:  Enter = toggle / open   ←/→ = adjust gaps and border   Esc = quit
@@ -15,17 +15,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-import niricfg
 import ui
+import umbrielcfg
 
 SELF = f"{shlex.quote(sys.executable)} {shlex.quote(os.path.abspath(__file__))}"
 HELP = "Enter: toggle/open · ←/→: adjust · Esc: quit"
 IMAGES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
 PALETTES = ["Ayu", "Catppuccin", "Dracula", "Eldritch", "Gruvbox", "Kanagawa", "Nord",
             "Rosé Pine", "Tokyo-Night"]
-# row key: (niri config block, key, label, default, step, min, max)
-NUMBERS = {"gaps": (["layout"], "gaps", "Window gaps", 16, 5, 0, 60),
-           "border": (["layout", "border"], "width", "Window border", 4, 1, 0, 10)}
+# row key: (Umbriel config key, label, default, step, min, max)
+NUMBERS = {"gaps": ("layout.gap", "Window gaps", 8, 5, 0, 60),
+           "border": ("appearance.border_width", "Window border", 2, 1, 0, 10)}
 
 
 def noctalia(*args):
@@ -42,11 +42,10 @@ def wallpaper_dir():
 
 
 def number(key):
-    path, cfg, _, default, *_ = NUMBERS[key]
-    v = niricfg.get(path, cfg)
+    cfg, _, default, *_ = NUMBERS[key]
     try:
-        return int(float(v)) if v else default
-    except ValueError:
+        return int(umbrielcfg.get(cfg, default))
+    except (TypeError, ValueError):
         return default
 
 
@@ -70,9 +69,9 @@ def rows():
 
 def press(key, row):
     if row in NUMBERS and key in ("left", "right"):
-        path, cfg, label, default, step, lo, hi = NUMBERS[row]
+        cfg, label, default, step, lo, hi = NUMBERS[row]
         v = max(lo, min(hi, number(row) + (step if key == "right" else -step)))
-        ok, msg = niricfg.update(path, {cfg: str(v)})
+        ok, msg = umbrielcfg.save({cfg: v})
         msg = f"{label}: {v}" if ok else msg
     elif row == "mode" and key == "enter":
         noctalia("theme-mode-toggle")

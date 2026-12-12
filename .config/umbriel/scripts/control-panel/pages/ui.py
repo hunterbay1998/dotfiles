@@ -1,20 +1,14 @@
 """Shared helpers for the control scripts: an fzf wrapper and desktop notifications.
 
-Start a page with --rofi (the control menu does) and its menus open in rofi
-instead, with a terminal only when a command needs one. See rofi_mode.py.
-
 Not executable on purpose, so control.py doesn't list it in the menu.
 Import it from a script in this folder with:  from ui import fzf, notify
 """
-import json
 import os
 import shlex
 import shutil
 import signal
 import subprocess
 import sys
-
-import rofi_mode
 
 FZF_BASE = ["--reverse", "--cycle", "--no-sort"]
 # Vim-style keys while holding Alt: j/k move, l goes in (like Enter), h goes back (like Esc).
@@ -47,18 +41,6 @@ def _mode_binds(prompt, enter_action, start_insert):
         binds.append(f"start:unbind({NORMAL_KEYS})")
     return opts, binds
 
-ROFI = False  # True: menus open in rofi (see the docstring above)
-EMBEDDED = False  # True: running inside control.py's rofi menu (set by control.py)
-CLOSE = "__close__"  # SystemExit code that tells control.py to close too
-
-
-def enable_rofi():
-    """Switch this page into rofi mode (done automatically for --rofi)."""
-    global ROFI
-    if not ROFI:
-        ROFI = True
-        rofi_mode.enable()
-
 
 def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wrap",
         expect=None, multi=False, keyed=False, bind=None, timeout=None, rank=False,
@@ -80,11 +62,7 @@ def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wra
     Returns (pressed, choice): pressed is the expect key used ("" for Enter),
     choice is the selected item. Returns (None, None) if cancelled.
     """
-    if ROFI:
-        return rofi_mode.menu(items, prompt, mesg=header, multi=multi, keyed=keyed,
-                              expect=expect, query=os.environ.pop("CONTROL_QUERY", ""),
-                              bind=bind, preview=preview, timeout=timeout)
-    bind = [b for b in bind or [] if not b.startswith("set:")]  # set: only the Quickshell menu has
+    bind = list(bind or [])
     # Alt+L does whatever Enter does on this page (some pages give Enter their own action).
     enter = next((b[len("enter:"):] for b in bind if b.startswith("enter:")), "accept")
     # control.py's search opens a page with CONTROL_QUERY set: type it into the page's
@@ -139,49 +117,9 @@ def fzf(items, prompt, *, header="", preview=None, preview_window="right,50%,wra
     return pressed, (chosen if multi else chosen[0])
 
 
-def rofi(items, prompt, *, mesg="", multi=False, keyed=False):
-    """Show items in rofi (a pop-up menu, no terminal needed).
-
-    keyed:  items are 'key<TAB>label'; only the label is shown and the key is returned.
-    multi:  Shift+Enter marks several items, Enter accepts; the choice is then a list.
-    mesg:   a line of help text under the search box.
-
-    Returns the chosen item (or list), or None if cancelled.
-    """
-    return rofi_mode.menu(items, prompt, mesg=mesg, multi=multi, keyed=keyed)[1]
-
-
 def close_all():
-    """Leave the page and, inside control.py's rofi menu, close that menu too
-    (e.g. after opening something in another window)."""
-    sys.exit(CLOSE if EMBEDDED else 0)
-
-
-def slider(label, value, lo=0, hi=100, step=1, text=None, native=None):
-    """Add to a keyed row ('key\tlabel' + ui.slider(...)) to draw it as a slider
-    in the Quickshell menu; fzf and rofi just show the row's text as before.
-    Dragging it runs the menu's "set:" binding with the value in $CONTROL_VALUE.
-
-    native lets the menu change the setting itself, straight away, with no trip
-    back to the page while you drag or press ←/→:
-        {"pw": "sink"} / {"pw": "source"} / {"pw": node_id}   PipeWire volume (%)
-        {"run": ["cmd", "arg", "{}"]}                         run with {} = the value"""
-    w = {"label": label, "slider": [value, lo, hi, step],
-         "text": str(value) if text is None else text}
-    if native:
-        w["native"] = native
-    return "\t" + json.dumps(w)
-
-
-def switch(label, on):
-    """Add to a keyed row to draw it as an on/off switch in the Quickshell menu.
-    Clicking it does what Enter does on that row."""
-    return "\t" + json.dumps({"label": label, "switch": bool(on)})
-
-
-def control_value():
-    """The value a slider was dragged to (inside a "set:" binding's command)."""
-    return float(os.environ.get("CONTROL_VALUE", "0"))
+    """Leave the page (e.g. after opening something in another window)."""
+    sys.exit(0)
 
 
 def quick_notify(app, icon, title):
@@ -204,16 +142,9 @@ def notify(app, icon, title, body=""):
 def run_interruptible(cmd, **kw):
     """Run cmd in the foreground. Ctrl-C stops cmd (journalctl -f, less, pacman...)
     but not this script. A handler, not SIG_IGN, so cmd itself still gets the
-    default Ctrl-C behaviour (ignored signals are inherited by child processes).
-    In rofi mode: runs quietly, or in a kitty window if cmd needs a terminal."""
-    if ROFI:
-        return rofi_mode.run(cmd, **kw)
+    default Ctrl-C behaviour (ignored signals are inherited by child processes)."""
     old = signal.signal(signal.SIGINT, lambda *_: None)
     try:
         return subprocess.run(cmd, **kw)
     finally:
         signal.signal(signal.SIGINT, old)
-
-
-if sys.argv[1:2] == ["--rofi"]:
-    enable_rofi()

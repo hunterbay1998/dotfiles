@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=aria2c (magnet links)
+Comment=Download magnet links with aria2c, via the control panel's Torrents page
+Exec=kitty -T torrents.py -e python3 /home/bailey/.config/umbriel/scripts/control-panel/pages/torrents.py %u
+Icon=folder-download
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/magnet;

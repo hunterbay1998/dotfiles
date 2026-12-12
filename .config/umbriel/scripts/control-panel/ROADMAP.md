@@ -2,7 +2,7 @@
 
 Each item is a script in `pages/`, so it shows up in the Mod+S menu automatically.
 Shared code: `ui.py` (fzf wrapper, notify, confirm, Ctrl-C-safe runner) and
-`niricfg.py` (validated edits to the niri config). Both are non-executable on purpose,
+`umbrielcfg.py` (validated edits to the Umbriel config). Both are non-executable on purpose,
 so they don't appear in the menu.
 
 ## Done
@@ -14,14 +14,14 @@ so they don't appear in the menu.
 - [x] wifi: scan, connect, forget, hidden networks
 - [x] bluetooth: connect, pair, remove, battery
 - [x] sound: volume (←/→), mute, output/input device, per-app volume, card profiles
-- [x] display: resolution, refresh, scale, rotation, position, VRR; auto-revert in 15s; save to niri config
+- [x] display: resolution, refresh, scale, rotation, position, VRR; auto-revert in 15s; save to display.toml
 - [x] status header: Wi-Fi, VPN, battery, Bluetooth, mute, failed services, pending updates
-- [x] input: keyboard layouts, key repeat, touchpad and mouse settings (niri config)
+- [x] input: keyboard layouts, key repeat, touchpad and mouse settings, focus follows mouse (Umbriel config)
 - [x] battery: power profile, battery health, charging mode (Long life ≈ 80%), keep after reboot
 - [x] brightness: screen, keyboard light, night light schedule/now/warmth, Do Not Disturb, caffeine
 - [x] defaults: browser, file manager, editor, image/video/music/PDF viewers, email
-- [x] appearance: wallpaper picker with image previews, dark/light, colour scheme, niri gaps/border, bar
-- [x] startup: niri `spawn-at-startup` entries on/off, add, remove, run now
+- [x] appearance: wallpaper picker with image previews, dark/light, colour scheme, gaps/border, bar
+- [x] startup: Umbriel `autostart` entries on/off, add, remove, run now
 - [x] clock: time zone search with world clock preview, NTP
 - [x] sysinfo: CPU, GPU, memory, disks, network, temperatures; copy to clipboard
 - [x] snapshots: browse snapper snapshots, see changed files, create, delete
@@ -36,11 +36,10 @@ so they don't appear in the menu.
 - [ ] **firewall** (`ufw`): status, rules, on/off
 - [ ] **phone** (`kdeconnect-cli`): ping, ring, send files
 - [ ] **groups in the control menu**: e.g. Network / Hardware / Look & feel / System, once the list gets long
-- [ ] **hotkeys into scripts**: `control.py sound` so niri can bind straight to one page
+- [ ] **hotkeys into scripts**: `control.py sound` so Umbriel can bind straight to one page
 - [ ] **cleanup in update**: orphaned packages (`pacman -Qdtq`), old package cache (needs pacman-contrib)
 - [ ] install `gvfs-smb` to mount shares without sudo (samba.py could switch to `gio mount`)
 - [ ] **scenes**: one-pick presets (Gaming, Battery saver, Presenting) that change several settings at once
-- [ ] **Quickshell front end**: keep Python as the back end (`--rows` / `--press` as JSON on every page), draw the panel in QML
 - [ ] more pages: keybinds cheatsheet, windows, processes, disk usage, clipboard/screenshots, timers
 
 ## Not tested by hand yet

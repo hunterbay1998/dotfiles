@@ -124,11 +124,6 @@ def connect(ssid, known, hidden=False):
     print(f"Connecting to {ssid}…")
     if ssid in known:
         cmd = ["nmcli", "--ask", "connection", "up", "id", known[ssid]]
-    elif ui.ROFI:  # no terminal: ask for the password in rofi (empty = open network)
-        password = ui.rofi_mode.text_input(f"Password for {ssid}", password=True)
-        cmd = (["nmcli", "device", "wifi", "connect", ssid]
-               + (["password", password] if password else [])
-               + (["hidden", "yes"] if hidden else []))
     else:  # --ask: prompt for the password in this terminal
         cmd = ["nmcli", "--ask", "device", "wifi", "connect", ssid] + (["hidden", "yes"] if hidden else [])
     ok = ui.run_interruptible(cmd).returncode == 0

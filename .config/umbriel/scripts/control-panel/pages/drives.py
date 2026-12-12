@@ -151,7 +151,7 @@ def open_in_yazi(d):
         mp, msg = mount(d)
         if not mp:
             return msg
-    ui.run_interruptible(["yazi", mp])  # in rofi mode this opens a kitty window
+    ui.run_interruptible(["yazi", mp])
     return f"Opened {mp}"
 
 

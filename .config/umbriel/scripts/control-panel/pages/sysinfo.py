@@ -58,7 +58,7 @@ def overview():
             f"Hostname   {platform.node()}",
             f"OS         {osr.get('PRETTY_NAME', '?').strip(chr(34))}",
             f"Kernel     {platform.release()}",
-            f"Desktop    {sh('niri', '--version') or os.environ.get('XDG_CURRENT_DESKTOP', '?')}",
+            f"Desktop    {sh('umbriel', '--version') or os.environ.get('XDG_CURRENT_DESKTOP', '?')}",
             f"Uptime     {uptime()}",
             f"Packages   {pkgs} pacman" + (f", {flat} flatpak" if flat else ""),
             f"Shell      {Path(os.environ.get('SHELL', '?')).name}"]

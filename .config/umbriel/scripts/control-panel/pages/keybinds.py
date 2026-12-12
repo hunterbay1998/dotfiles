@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Keybinds: look up the keys for Umbriel, niri, Neovim, kitty and anything else you add.
+"""Keybinds: look up the keys for Umbriel, Neovim, kitty and anything else you add.
 
 Pick a program, then search its binds. All of them are read live, so they
 always match your current setup:
   umbriel  .config/umbriel/keybinds.toml (sections from its "# ─── Name ───"
            comments). Enter on one runs it.
-  niri     .config/niri/keybinds.kdl. Enter on one runs it (in a niri session).
   nvim     every keymap with a description, asked from Neovim itself
            (LazyVim, plugins, lua/config/keymaps.lua). Binds that only appear
            once a language server attaches (gd, K, ...) are not listed.
@@ -15,14 +14,12 @@ always match your current setup:
 To add another program, put a function in SOURCES below that returns
 [(section, [(name, keys, action or None), ...]), ...].
 
-Keys:  Enter = run the bind (umbriel, niri)   Esc = back
+Keys:  Enter = run the bind (umbriel)   Esc = back
 """
 import json
 import re
-import shlex
 import subprocess
 import tomllib
-from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
 import ui
@@ -30,7 +27,6 @@ import ui
 TITLE = "Keys"
 REPO = Path(__file__).resolve().parents[5]  # .config/umbriel/scripts/control-panel/pages -> dotfiles
 UMBRIEL_BINDS = REPO / ".config" / "umbriel" / "keybinds.toml"
-NIRI_SCRIPT = REPO / ".config" / "niri" / "scripts" / "niri-keybinds"  # reads keybinds.kdl
 
 
 def pretty_keys(keys):
@@ -64,23 +60,6 @@ def umbriel():
             name = name[:67] + "..."
         current[1].append((name, pretty_keys(key.group(1)), action))
     return [s for s in sections if s[1]]
-
-
-def niri():
-    nk = SourceFileLoader("niri_keybinds", str(NIRI_SCRIPT)).load_module()
-    rows = nk.merge(nk.read_binds())
-    nk.MD_FILE.write_text(nk.build_markdown(rows))  # keep keybinds.md (the cheatsheet) current
-    sections = []
-    for group in nk.GROUPS:
-        binds = []
-        for name, row in rows[group].items():
-            bind = row["binds"][0]
-            runnable = not bind["collapsed"] and "keybinds" not in bind["action"]
-            action = nk.niri_command(bind["action"]) if runnable else None
-            binds.append((name, ", ".join(row["keys"]), action))
-        if binds:
-            sections.append((group, binds))
-    return sections
 
 
 NVIM_DUMP = r"""
@@ -169,7 +148,6 @@ def kitty():
 
 SOURCES = {
     "umbriel": umbriel,
-    "niri": niri,
     "nvim": nvim,
     "kitty": kitty,
 }
@@ -180,13 +158,9 @@ SOURCES = {
 def run_bind(action):
     """Run a bind once the menu has gone, so it acts on the window you were in.
 
-    action is an Umbriel action string, or a niri command as a list of arguments.
+    action is an Umbriel action string.
     """
-    if ui.ROFI:
-        ui.rofi_mode.SESSION.close()
-    if isinstance(action, list):
-        command = shlex.join(action)
-    elif action.startswith("spawn "):
+    if action.startswith("spawn "):
         command = action[len("spawn "):]
     else:
         command = "umbriel msg " + action
