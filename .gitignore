@@ -22,3 +22,7 @@ __pycache__/
 # niri-focus toggle state (Super+Shift+G)
 .config/niri/focus-mode.kdl
 .config/niri/focus-mode.tmp
+
+# qBittorrent: only track themes, the rest can hold logins and download history
+.config/qBittorrent/*
+!.config/qBittorrent/themes/
