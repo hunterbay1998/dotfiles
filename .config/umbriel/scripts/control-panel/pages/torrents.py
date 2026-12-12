@@ -14,6 +14,7 @@ Keys:  Enter = download   Tab = pick several files   Esc = back
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from urllib.parse import unquote_plus
@@ -29,6 +30,8 @@ FLAGS = [
     "--follow-torrent=mem",
     "--summary-interval=0",     # just the live progress line, no summary every minute
     "--console-log-level=warn",
+    "--bt-tracker-connect-timeout=5",  # Ctrl-C waits for the tracker: don't hang on a dead one
+    "--bt-tracker-timeout=10",
 ]
 MAGNET = re.compile(r"^magnet:\?\S*xt=urn:bt", re.I)
 
@@ -58,7 +61,9 @@ def clipboard_magnet():
     if not shutil.which("wl-paste"):
         return None
     try:
-        text = subprocess.run(["wl-paste", "-n"], capture_output=True, text=True, timeout=2).stdout.strip()
+        # errors="replace": the clipboard may hold an image, which isn't valid text
+        text = subprocess.run(["wl-paste", "-n"], capture_output=True, text=True,
+                              errors="replace", timeout=2).stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
         return None
     return text if MAGNET.match(text) else None
@@ -94,11 +99,18 @@ def run(target, label, select=None):
     if select:
         cmd.append("--select-file=" + ",".join(select))
     print(f"Downloading {label} to {DOWNLOADS}  (Ctrl-C stops; run it again to resume)\n")
-    r = ui.run_interruptible(cmd + [target])
+    # Like ui.run_interruptible, but remembers Ctrl-C: aria2c's exit code can't be trusted
+    # for that (it reports an earlier error, like a dead web seed, instead).
+    stopped = []
+    old = signal.signal(signal.SIGINT, lambda *_: stopped.append(True))
+    try:
+        r = subprocess.run(cmd + [target])
+    finally:
+        signal.signal(signal.SIGINT, old)
     if r.returncode == 0:
         ui.notify("Torrents", "folder-download", "Download finished", label)
         return f"Finished: {label}"
-    if r.returncode in (7, 130, -2):  # 7 = stopped by Ctrl-C in aria2c
+    if stopped or r.returncode in (7, 130, -2):  # 7 = stopped by Ctrl-C in aria2c
         return f"Stopped {label}: start it again to resume"
     ui.notify("Torrents", "folder-download", "Download failed", label)
     return f"aria2c stopped with error {r.returncode} for {label} (see above)"
