@@ -1,0 +1,237 @@
+# ╔═══════════════════════════════════════════════════════════════╗
+# ║  UMBRIEL: KEYBINDS                                            ║
+# ╚═══════════════════════════════════════════════════════════════╝
+# Included from config.toml. Changes apply on save.
+#
+# Binds that called `noctalia msg ...` or `spawn luciole` are commented out
+# below (noctalia-shell/luciole aren't installed yet) — most notably the
+# app launcher (Mod+Space), screen lock (Super+Alt+L) and screenshots
+# (Print/Ctrl+Print/Alt+Print) currently have NO working keybind until
+# noctalia-shell is added back in.
+
+# This table replaces Umbriel's built-in binds entirely.
+# `spawn` runs the rest of the string through the shell.
+[keybinds]
+
+# ─── Help ────────────────────────────────────────────────────
+# "Mod+Slash" = "spawn noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet"
+
+# ─── Applications ────────────────────────────────────────────
+# Scratchpad: stash windows out of the way, then show/hide them all at once
+"Mod+Grave" = { action = "scratchpad-toggle", repeat = false }
+"Mod+Shift+Grave" = { action = "window-move-to-scratchpad", repeat = false }
+"Mod+Ctrl+Grave" = { action = "window-restore-from-scratchpad", repeat = false }
+"Mod+Return" = { action = "spawn kitty", repeat = false }
+# Drop-down terminal (dropkitty): a noctalia-shell community plugin, not installed
+# "Mod+D" = { action = "spawn ~/.local/state/noctalia/plugins/materialized/community/dropkitty/bin/dropkitty toggle", repeat = false }
+"Mod+E" = "spawn kitty --class yazi -e yazi"
+# "Mod+Shift+E" = "spawn luciole"
+"Mod+Shift+B" = "spawn kitty --class btop -e btop"
+
+# Control-panel menus in fzf, each in its own floating kitty window
+"Mod+S" = "spawn kitty -T control.py -e python3 /home/bailey/.config/umbriel/scripts/control-panel/control.py"
+"Mod+U" = "spawn kitty -T update.py -e python3 /home/bailey/.config/umbriel/scripts/control-panel/pages/update.py"
+"Mod+N" = "spawn kitty --class nvpn -e python3 /home/bailey/.config/umbriel/scripts/control-panel/pages/nvpn.py"
+"Mod+Shift+Slash" = "spawn kitty --class keybinds -e python3 /home/bailey/.config/umbriel/scripts/control-panel/pages/keybinds.py"
+# Noctalia power menu and settings
+# "Mod+Escape" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+# "Mod+Shift+Escape" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+"Mod+Shift+Return" = { action = "spawn chromium", repeat = false }
+# App launcher — NO replacement bound yet; re-add once noctalia-shell is installed
+# "Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+Shift+Space" = "spawn kitty --class weblinks -e python3 /home/bailey/.config/umbriel/scripts/control-panel/pages/weblinks.py"
+
+# ─── Shell ───────────────────────────────────────────────────
+# Screen lock — NO replacement bound yet; re-add once noctalia-shell is installed
+# "Super+Alt+L" = "spawn noctalia msg session lock"
+# "Mod+B" = "spawn noctalia msg bar-toggle"
+
+# ─── Keyboard ────────────────────────────────────────────────
+"Mod+Alt+Space" = "keyboard-layout-next"
+
+# ─── Volume ──────────────────────────────────────────────────
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true, repeat = false }
+
+# ─── Media ───────────────────────────────────────────────────
+"XF86AudioPlay" = { action = "spawn playerctl play-pause", allow_when_locked = true, repeat = false }
+"XF86AudioStop" = { action = "spawn playerctl stop", allow_when_locked = true, repeat = false }
+"XF86AudioPrev" = { action = "spawn playerctl previous", allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn playerctl next", allow_when_locked = true }
+
+# ─── Brightness ──────────────────────────────────────────────
+"XF86MonBrightnessUp" = { action = "spawn brightnessctl --class=backlight set +10%", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn brightnessctl --class=backlight set 10%-", allow_when_locked = true }
+
+# ─── Windows ─────────────────────────────────────────────────
+"Mod+O" = { action = "overview-toggle", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+
+# ─── Focus ───────────────────────────────────────────────────
+# Up/Down and J/K cross into the next workspace at the column's edge.
+"Mod+Left" = "window-focus-left"
+"Mod+Down" = "window-focus-or-workspace-down"
+"Mod+Up" = "window-focus-or-workspace-up"
+"Mod+Right" = "window-focus-right"
+"Mod+H" = "window-focus-left"
+"Mod+J" = "window-focus-or-workspace-down"
+"Mod+K" = "window-focus-or-workspace-up"
+"Mod+L" = "window-focus-right"
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+
+# ─── Move ────────────────────────────────────────────────────
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+Down" = "window-move-or-workspace-down"
+"Mod+Ctrl+Up" = "window-move-or-workspace-up"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+Ctrl+H" = "column-move-left"
+"Mod+Ctrl+J" = "window-move-down"
+"Mod+Ctrl+K" = "window-move-up"
+"Mod+Ctrl+L" = "column-move-right"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+
+# ─── Monitors ────────────────────────────────────────────────
+"Mod+Shift+Left" = "output-focus-left"
+"Mod+Shift+Down" = "output-focus-down"
+"Mod+Shift+Up" = "output-focus-up"
+"Mod+Shift+Right" = "output-focus-right"
+"Mod+Shift+H" = "output-focus-left"
+"Mod+Shift+J" = "output-focus-down"
+"Mod+Shift+K" = "output-focus-up"
+"Mod+Shift+L" = "output-focus-right"
+
+"Mod+Shift+M" = { action = "output-toggle eDP-1", repeat = false }
+
+"Mod+Shift+Ctrl+Left" = "column-move-to-output-left"
+"Mod+Shift+Ctrl+Down" = "column-move-to-output-down"
+"Mod+Shift+Ctrl+Up" = "column-move-to-output-up"
+"Mod+Shift+Ctrl+Right" = "column-move-to-output-right"
+"Mod+Shift+Ctrl+H" = "column-move-to-output-left"
+"Mod+Shift+Ctrl+J" = "column-move-to-output-down"
+"Mod+Shift+Ctrl+K" = "column-move-to-output-up"
+"Mod+Shift+Ctrl+L" = "column-move-to-output-right"
+
+# ─── Workspaces ──────────────────────────────────────────────
+"Mod+Page_Down" = "workspace-next"
+"Mod+Page_Up" = "workspace-previous"
+"Mod+I" = "workspace-previous"
+"Mod+Ctrl+Page_Down" = "column-move-to-workspace-next"
+"Mod+Ctrl+Page_Up" = "column-move-to-workspace-previous"
+"Mod+Ctrl+U" = "column-move-to-workspace-next"
+"Mod+Ctrl+I" = "column-move-to-workspace-previous"
+"Mod+Shift+Page_Down" = "workspace-move-down"
+"Mod+Shift+Page_Up" = "workspace-move-up"
+"Mod+Shift+U" = "workspace-move-down"
+"Mod+Shift+I" = "workspace-move-up"
+
+# ─── Workspaces by number ────────────────────────────────────
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+9" = "workspace-switch --index 9"
+
+"Mod+Ctrl+1" = "column-move-to-workspace --index 1"
+"Mod+Ctrl+2" = "column-move-to-workspace --index 2"
+"Mod+Ctrl+3" = "column-move-to-workspace --index 3"
+"Mod+Ctrl+4" = "column-move-to-workspace --index 4"
+"Mod+Ctrl+5" = "column-move-to-workspace --index 5"
+"Mod+Ctrl+6" = "column-move-to-workspace --index 6"
+"Mod+Ctrl+7" = "column-move-to-workspace --index 7"
+"Mod+Ctrl+8" = "column-move-to-workspace --index 8"
+"Mod+Ctrl+9" = "column-move-to-workspace --index 9"
+
+# Shift moves just the focused window, not its whole column.
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+"Mod+Shift+3" = "window-move-to-workspace --index 3"
+"Mod+Shift+4" = "window-move-to-workspace --index 4"
+"Mod+Shift+5" = "window-move-to-workspace --index 5"
+"Mod+Shift+6" = "window-move-to-workspace --index 6"
+"Mod+Shift+7" = "window-move-to-workspace --index 7"
+"Mod+Shift+8" = "window-move-to-workspace --index 8"
+"Mod+Shift+9" = "window-move-to-workspace --index 9"
+
+# ─── Mouse wheel ─────────────────────────────────────────────
+"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
+"Mod+Ctrl+WheelDown" = { action = "column-move-to-workspace-next", cooldown_ms = 150 }
+"Mod+Ctrl+WheelUp" = { action = "column-move-to-workspace-previous", cooldown_ms = 150 }
+
+"Mod+WheelRight" = "window-focus-right"
+"Mod+WheelLeft" = "window-focus-left"
+"Mod+Ctrl+WheelRight" = "column-move-right"
+"Mod+Ctrl+WheelLeft" = "column-move-left"
+
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+Ctrl+Shift+WheelDown" = "column-move-right"
+"Mod+Ctrl+Shift+WheelUp" = "column-move-left"
+
+# ─── Stacking ────────────────────────────────────────────────
+"Mod+BracketLeft" = "window-consume-or-expel-left"
+"Mod+BracketRight" = "window-consume-or-expel-right"
+"Mod+Comma" = "window-consume-from-right"
+
+# ─── Sizing ──────────────────────────────────────────────────
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+Ctrl+Shift+R" = "window-cycle-secondary-extent"
+
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+
+# Gaps + rounded corners off/on (replaces niri-gaps). Runtime override only,
+# so the file never changes and a restart brings your normal look back.
+"Mod+G" = { action = 'spawn if [ "$(umbriel config get layout.gap)" = 0 ]; then umbriel config unset layout.gap; umbriel config unset appearance.corner_radius; else umbriel config set layout.gap 0; umbriel config set appearance.corner_radius 0; fi', repeat = false }
+# Focus mode: no borders, dim unfocused windows (replaces niri-focus).
+"Mod+Shift+G" = { action = 'spawn if [ "$(umbriel config get appearance.border_width)" = 0 ]; then umbriel config unset appearance.border_width; umbriel config unset animation.dim_unfocused.dim; else umbriel config set appearance.border_width 0; umbriel config set animation.dim_unfocused.dim 0.15; fi', repeat = false }
+
+"Mod+C" = "column-center"
+
+# Cycle this workspace's layout: scrolling <-> dwindle
+# (notification-show call dropped — depends on noctalia-shell)
+"Mod+T" = { action = 'spawn umbriel msg workspace-set-layout toggle scrolling dwindle', repeat = false }
+
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Equal" = "window-modify-primary-extent +0.1"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
+
+# ─── Floating and tabs ───────────────────────────────────────
+"Mod+V" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+V" = { action = "window-focus-switch-floating", repeat = false }
+"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+Tab" = "column-focus-tab-next"
+"Mod+Shift+Tab" = "column-focus-tab-previous"
+
+"Mod+Alt+1" = "column-focus-tab 1"
+"Mod+Alt+2" = "column-focus-tab 2"
+"Mod+Alt+3" = "column-focus-tab 3"
+"Mod+Alt+4" = "column-focus-tab 4"
+"Mod+Alt+5" = "column-focus-tab 5"
+"Mod+Alt+6" = "column-focus-tab 6"
+"Mod+Alt+7" = "column-focus-tab 7"
+"Mod+Alt+8" = "column-focus-tab 8"
+"Mod+Alt+9" = "column-focus-tab 9"
+
+# ─── Screenshots ──────────────────────────────────────────────
+# All three called `noctalia msg screenshot-*` — no replacement capture tool
+# bound yet. Re-add once noctalia-shell is installed.
+# "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+# "Ctrl+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+# "Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+
+# ─── Session ─────────────────────────────────────────────────
+"Mod+Ctrl+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+"Ctrl+Alt+Delete" = "session-quit"
+"Mod+Shift+P" = "dpms-off"

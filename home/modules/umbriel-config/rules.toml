@@ -1,0 +1,177 @@
+# ╔═══════════════════════════════════════════════════════════════╗
+# ║  UMBRIEL: WINDOW + LAYER RULES                                ║
+# ╚═══════════════════════════════════════════════════════════════╝
+# Included from config.toml. Changes apply on save.
+#
+# These are plain pattern matches — harmless no-ops for apps that aren't
+# installed yet (noctalia, luciole), so left as-is rather than stripped.
+
+# ───────────────────────────────────────────────────────────────
+#  WINDOW RULES  (later rules override earlier ones)
+# ───────────────────────────────────────────────────────────────
+
+# Terminals and fzf menus: frosted glass
+[[window_rule]]
+match.app_id = "^(kitty|yazi|btop|nvpn|keybinds|weblinks)$"
+blur = true
+
+# update.sh in kitty
+[[window_rule]]
+match.app_id = "^kitty$"
+match.title = "^update\\.sh$"
+default_floating = true
+
+# update.py in kitty (Mod+U)
+[[window_rule]]
+match.app_id = "^kitty$"
+match.title = "^update\\.py$"
+default_floating = true
+# Blur the live tiles behind it, not just the wallpaper
+blur_optimized = false
+default_floating_size_px = { width = 800, height = 500 }
+
+# control.py in kitty (Mod+S)
+[[window_rule]]
+match.app_id = "^kitty$"
+match.title = "^control\\.py$"
+default_floating = true
+# Blur the live tiles behind it, not just the wallpaper
+blur_optimized = false
+default_floating_size_px = { width = 800, height = 500 }
+
+# Noctalia windows (from Umbriel's starter config)
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 1020, height = 900 }
+
+# Noctalia settings panel: big, see-through and frosted
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.Noctalia$"
+match.title = "^Noctalia Settings$"
+default_floating = true
+default_floating_size = { width = 0.8, height = 0.9 }
+opacity = 0.85
+blur = true
+
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.UmbrielSharePicker$"
+default_floating = true
+default_floating_size_px = { width = 800, height = 600 }
+
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.UmbrielShortcuts$"
+default_floating = true
+default_floating_size_px = { width = 940, height = 640 }
+
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_floating = true
+default_maximize = false
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+[[window_rule]]
+match.title = "^notificationtoasts_.+_desktop"
+default_position = { x = 0, y = 0, anchor = "bottom_right" }
+default_focused = false
+default_pinned = true
+
+# Keybind search (Mod+Shift+/): floating, centred
+[[window_rule]]
+match.app_id = "^keybinds$"
+default_floating = true
+# Blur the live tiles behind it, not just the wallpaper
+blur_optimized = false
+default_floating_size_px = { width = 1000, height = 650 }
+
+[[window_rule]]
+match.app_id = "^shelly$"
+default_floating = true
+default_floating_size_px = { width = 700, height = 400 }
+
+# nvpn (NordVPN fzf menu)
+[[window_rule]]
+match.app_id = "^nvpn$"
+default_floating = true
+# Blur the live tiles behind it, not just the wallpaper
+blur_optimized = false
+default_floating_size_px = { width = 760, height = 460 }
+
+# Web links (fzf menu, Mod+Shift+Space)
+[[window_rule]]
+match.app_id = "^weblinks$"
+default_floating = true
+# Blur the live tiles behind it, not just the wallpaper
+blur_optimized = false
+default_floating_size_px = { width = 760, height = 460 }
+
+# yazi (Mod+E) + btop: tiled, but open as a full-width column (not maximized)
+[[window_rule]]
+match.app_id = "^(yazi|btop)$"
+default_scrolling_extent = 1
+
+# VS Code (Code - OSS): open maximized, like Mod+F
+[[window_rule]]
+match.app_id = "^code-oss$"
+default_maximize = true
+
+# Claude desktop: don't let it grab the keyboard and block keybinds
+[[window_rule]]
+match.app_id = "^com\\.anthropic\\.Claude$"
+allow_shortcuts_inhibit = false
+
+# Open these filling the screen edge to edge, like Mod+M
+[[window_rule]]
+match.app_id = "^(chromium|steam|discord|zed|zathura|mpv|imv)$"
+default_maximize_to_edges = true
+
+# Discord's updater splash: small and floating, not maximized
+[[window_rule]]
+match.app_id = "^discord$"
+match.title = "^Discord Updater$"
+default_floating = true
+default_maximize_to_edges = false
+
+# Nautilus + pavucontrol: floating 800x550 (Nautilus asks to be maximized; refuse)
+[[window_rule]]
+match.app_id = "^(org\\.gnome\\.Nautilus|org\\.pulseaudio\\.pavucontrol)$"
+default_floating = true
+default_maximize_to_edges = false
+default_maximize = false
+default_floating_size_px = { width = 800, height = 550 }
+
+# Luciole file manager (Mod+Shift+E): floating, bigger than Nautilus
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.luciole$"
+default_floating = true
+default_maximize_to_edges = false
+default_maximize = false
+default_floating_size_px = { width = 1200, height = 800 }
+
+# ───────────────────────────────────────────────────────────────
+#  LAYER RULES
+# ───────────────────────────────────────────────────────────────
+# Noctalia bar, panels, dock etc. (from Umbriel's starter config)
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
+blur = true
+blur_ignore_alpha = 0.4
+blur_popups = true
+
+# Panels that open over windows blur the live content behind them
+# (niri's `xray false`). The bar keeps the cheaper wallpaper blur.
+[[layer_rule]]
+match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
+blur_optimized = false
+
+# Quickshell control-panel menus and the rofi glass backdrop
+[[layer_rule]]
+match.namespace = "^(control-qs|control-backdrop)$"
+blur = true
+blur_optimized = false
+
+# dropkitty drop-down terminal: blur the live windows behind it
+[[layer_rule]]
+match.namespace = "^kitty-quick-access$"
+blur = true
+blur_optimized = false

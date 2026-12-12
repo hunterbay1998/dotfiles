@@ -1,0 +1,68 @@
+# ╔═══════════════════════════════════════════════════════════════╗
+# ║                       UMBRIEL CONFIG                          ║
+# ║            https://docs.noctalia.dev/umbriel/                 ║
+# ╚═══════════════════════════════════════════════════════════════╝
+# Translated from ~/dotfiles/.config/niri. Changes apply on save.
+# Check edits with: umbriel config validate
+# Actions list:     umbriel msg --help
+
+# The rest of the config is split into files next to this one.
+# Included files load in list order; this file loads last.
+[include]
+files = ["display.toml", "appearance.toml", "keybinds.toml", "rules.toml"]
+
+# Noctalia can write its theme colors here; missing files are ignored.
+[include.optional]
+files = ["noctalia.toml"]
+
+# ───────────────────────────────────────────────────────────────
+#  STARTUP
+# ───────────────────────────────────────────────────────────────
+[general]
+autostart = [
+    # noctalia-shell and quickshell aren't installed yet — re-add once they are:
+    # "noctalia --daemon",
+    # "qs -d -n",
+    "gnome-keyring-daemon --start --components=secrets",
+    # "qs -n -d -p /home/bailey/.config/umbriel/scripts/control-panel/quickshell",
+    "kitty --start fastfetch",
+]
+# Don't pop the keybind cheatsheet at startup
+show_cheatsheet = false
+
+# ───────────────────────────────────────────────────────────────
+#  INPUT
+# ───────────────────────────────────────────────────────────────
+[input.keyboard]
+# First entry is the default. Toggle with Mod+Alt+Space.
+layout = "gb,us"
+numlock_toggle = true
+
+[input.touchpad]
+tap = true
+
+# ───────────────────────────────────────────────────────────────
+#  LAYOUT
+# ───────────────────────────────────────────────────────────────
+[layout]
+mode = "scrolling"
+gap = 20
+extent_presets = [0.33333, 0.5, 0.66667]
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+center_focused = "never"
+# Keep columns pinned to the left instead of centring them when they don't fill the screen
+center_underfull_strip = false
+
+[layout.tabs]
+default_display = "normal"
+wrap_focus = true
+
+# ───────────────────────────────────────────────────────────────
+#  OVERVIEW
+# ───────────────────────────────────────────────────────────────
+[hot_corners.top_left]
+enabled = true
+delay_ms = 500
+action = "overview-open"

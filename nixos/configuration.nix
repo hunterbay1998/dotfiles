@@ -4,6 +4,9 @@
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      ./modules/pipewire.nix
+      ./modules/desktop.nix
+      ./modules/umbriel.nix
     ];
 
   nixpkgs.config.allowUnfree = true;
@@ -24,34 +27,25 @@
   time.timeZone = "Europe/London";
 
   # Select internationalisation properties.
-   i18n.defaultLocale = "en_US.UTF-8";
-   console = {
-     font = "ter-v32b";
-     packages = [pkgs.terminus_font];
-     keyMap = "uk";
-   };
-
-  # pipe wire
-  services.pipewire = {
-    enable = true;
-     pulse.enable = true;
-   };
-
+  i18n.defaultLocale = "en_US.UTF-8";
+  console = {
+    font = "ter-v32b";
+    packages = [pkgs.terminus_font];
+    keyMap = "uk";
+  };
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
-   users.users.bailey = {
-     isNormalUser = true;
-     extraGroups = [ "wheel" ]; # Enable ‘sudo’ for the user.
-     packages = with pkgs; [
-       tree
-     ];
-   };
+  users.users.bailey = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" ]; # Enable ‘sudo’ for the user
+    shell = pkgs.zsh;
+    packages = with pkgs; [
+      tree
+    ];
+  };
 
-  # kde
-  services.displayManager.sddm.enable = true;
-  services.displayManager.sddm.wayland.enable = true;
-  services.desktopManager.plasma6.enable = true;
-  services.xserver.xkb.layout = "gb";
+  #zsh enable
+  programs.zsh.enable = true;
 
   #turn of flakes
   nix.settings.experimental-features = ["nix-command" "flakes"];
@@ -63,8 +57,8 @@
     (vscode-with-extensions.override {
       vscodeExtensions = with vscode-extensions; [
         jnoortheen.nix-ide
-	      ms-python.python
-	      enkia.tokyo-night
+        ms-python.python
+        enkia.tokyo-night
       ];
     })
     nil
@@ -75,9 +69,9 @@
     btop
     kitty
     zsh
+    claude-code
   ];
-  
-  
+
   # do not change
   system.stateVersion = "26.05"; # Did you read the comment?
 
