@@ -11,12 +11,13 @@
     ./modules/shell.nix
     ./modules/git.nix
     ./modules/umbriel.nix
+    ./modules/luciole.nix
+    ./modules/yazi.nix
   ];
 
   # Your personal apps
   home.packages = with pkgs; [
     duf
     fd
-    yazi
   ];
 }

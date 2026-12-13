@@ -15,6 +15,7 @@
     # Deliberately NOT following our nixpkgs: its cached store paths only match
     # the exact nixpkgs commit its own CI built against.
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
+    luciole.url = "github:noctalia-dev/luciole";
   };
 
   outputs = { self, nixpkgs, home-manager, ... } @ inputs: {   # NEW: home-manager added here

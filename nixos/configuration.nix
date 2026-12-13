@@ -57,6 +57,7 @@
     (vscode-with-extensions.override {
       vscodeExtensions = with vscode-extensions; [
         jnoortheen.nix-ide
+        tamasfe.even-better-toml
         ms-python.python
         enkia.tokyo-night
       ];
@@ -70,6 +71,9 @@
     kitty
     zsh
     claude-code
+    noctalia
+    noctalia-greeter
+
   ];
 
   # do not change
