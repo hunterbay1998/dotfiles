@@ -83,7 +83,7 @@
       rsync = "rsync -av --info=progress2";
 
       # NixOS/home-manager equivalents of the old pacman aliases
-      rebuild = "sudo nixos-rebuild switch --flake ~/dotfiles#legion5";
+      rebuild = "sudo nixos-rebuild switch --flake ~/dotfiles#$(hostname)";
       search = "nix search nixpkgs";
       installed = "home-manager packages";
       cleanup = "nix-collect-garbage -d";

@@ -18,22 +18,28 @@
     luciole.url = "github:noctalia-dev/luciole";
   };
 
-  outputs = { self, nixpkgs, home-manager, ... } @ inputs: {   # NEW: home-manager added here
-    nixosConfigurations.legion5 = nixpkgs.lib.nixosSystem {
-      specialArgs = { inherit inputs; };
-      modules = [
-        ./nixos/configuration.nix
+  outputs = { self, nixpkgs, home-manager, ... } @ inputs:
+    let
+      # Shared skeleton for every host: the host's own ./nixos/hosts/<name>
+      # directory pulls in nixos/common.nix plus its own hardware-configuration.nix.
+      mkHost = hostPath: nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs; };
+        modules = [
+          hostPath
 
-        # NEW: load Home Manager and set it up for bailey
-        home-manager.nixosModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.backupFileExtension = "backup";
-          home-manager.extraSpecialArgs = { inherit inputs; };
-          home-manager.users.bailey = import ./home/home.nix;
-        }
-      ];
+          # Load Home Manager and set it up for bailey
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "backup";
+            home-manager.extraSpecialArgs = { inherit inputs; };
+            home-manager.users.bailey = import ./home/home.nix;
+          }
+        ];
+      };
+    in {
+      nixosConfigurations.legion5 = mkHost ./nixos/hosts/legion5;
+      nixosConfigurations.desktop = mkHost ./nixos/hosts/desktop;
     };
-  };
 }

@@ -2,9 +2,7 @@
 
 {
   imports =
-    [ # Include the results of the hardware scan.
-      ./hardware-configuration.nix
-      ./modules/pipewire.nix
+    [ ./modules/pipewire.nix
       ./modules/desktop.nix
       ./modules/umbriel.nix
     ];
@@ -17,8 +15,6 @@
 
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
-
-  networking.hostName = "legion5"; # Define your hostname.
 
   # Configure network connections interactively with nmcli or nmtui.
   networking.networkmanager.enable = true;
