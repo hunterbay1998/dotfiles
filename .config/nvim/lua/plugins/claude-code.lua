@@ -15,10 +15,11 @@ return {
         -- too short for Claude's TUI.
         split_ratio = 0.5,
 
-        -- "botright" = split across the bottom.
-        -- Swap for "vertical" to dock it as a right-hand sidebar, or
+        -- "botright vertical" = full-height sidebar on the far right
+        -- (to the right of everything, even other vertical splits).
+        -- Use "botright" to dock it across the bottom instead, or
         -- "float" to use the centered floating window configured below.
-        position = "botright",
+        position = "botright vertical",
 
         float = {
           width = "85%",
