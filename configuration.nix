@@ -5,7 +5,6 @@
     ./hardware-configuration.nix
     ./nixos/modules/pipewire.nix
     ./nixos/modules/desktop.nix
-    ./nixos/modules/umbriel.nix
     ./nixos/modules/niri.nix
   ];
 
@@ -85,8 +84,6 @@
     noctalia-greeter
 
   ];
-
-  programs.hyprland.enable = true;
 
   # do not change
   system.stateVersion = "26.05"; # Did you read the comment?

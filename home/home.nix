@@ -18,7 +18,7 @@
   imports = [
     ./modules/shell.nix
     ./modules/git.nix
-    ./modules/umbriel.nix
+    ./modules/niri.nix
     ./modules/luciole.nix
     ./modules/yazi.nix
     ./modules/kitty.nix

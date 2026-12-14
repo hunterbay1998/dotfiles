@@ -10,11 +10,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Umbriel: Noctalia's compositor. Tracks the `cachix` branch (not main) so
-    # commits are guaranteed to already have prebuilt binaries on noctalia.cachix.org.
-    # Deliberately NOT following our nixpkgs: its cached store paths only match
-    # the exact nixpkgs commit its own CI built against.
-    umbriel.url = "github:noctalia-dev/umbriel/cachix";
     luciole.url = "github:noctalia-dev/luciole";
   };
 
