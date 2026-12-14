@@ -23,6 +23,11 @@
 
     # Tokyo Night comment grey, for the autosuggestion ghost text
     ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE = "fg=#565f89";
+
+    # zoxide's doctor flags its init line not being textually last in .zshrc
+    # (home-manager puts our initContent after it). chpwd_functions only has
+    # __zoxide_hook registered, so there's no real conflict - just silence it.
+    _ZO_DOCTOR = "0";
   };
 
   programs.bat.enable = true;

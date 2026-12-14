@@ -20,10 +20,9 @@ files = ["noctalia.toml"]
 # ───────────────────────────────────────────────────────────────
 [general]
 autostart = [
-    # noctalia-shell and quickshell aren't installed yet — re-add once they are:
-    # "noctalia --daemon",
-    # "qs -d -n",
+    "noctalia --daemon",
     "gnome-keyring-daemon --start --components=secrets",
+    # qs -d -n / the control-panel quickshell line below are still unused — noctalia-shell/quickshell aren't needed since `noctalia --daemon` already works standalone
     # "qs -n -d -p /home/bailey/.config/umbriel/scripts/control-panel/quickshell",
     "kitty --start fastfetch",
 ]

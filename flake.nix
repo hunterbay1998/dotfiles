@@ -40,6 +40,5 @@
       };
     in {
       nixosConfigurations.legion5 = mkHost ./nixos/hosts/legion5;
-      nixosConfigurations.desktop = mkHost ./nixos/hosts/desktop;
     };
 }

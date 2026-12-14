@@ -15,6 +15,12 @@
 match.app_id = "^(kitty|yazi|btop|nvpn|keybinds|weblinks)$"
 blur = true
 
+# kitty's own background_opacity only tints its own rendering - the compositor
+# still needs its own opacity set, or it composites the window as opaque.
+[[window_rule]]
+match.app_id = "^kitty$"
+opacity = 0.7
+
 # update.sh in kitty
 [[window_rule]]
 match.app_id = "^kitty$"

@@ -72,6 +72,8 @@
 
   ];
 
+  programs.hyprland.enable = true;
+
   # do not change
   system.stateVersion = "26.05"; # Did you read the comment?
 

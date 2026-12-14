@@ -13,6 +13,7 @@
     ./modules/umbriel.nix
     ./modules/luciole.nix
     ./modules/yazi.nix
+    ./modules/kitty.nix
   ];
 
   # Your personal apps
