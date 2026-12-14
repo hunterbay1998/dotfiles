@@ -1,22 +1,27 @@
-{ config, lib, pkgs, ... }:
+{ pkgs, ... }:
 
 {
-  imports =
-    [ ./modules/pipewire.nix
-      ./modules/desktop.nix
-      ./modules/umbriel.nix
-    ];
+  imports = [
+    ./hardware-configuration.nix
+    ./nixos/modules/pipewire.nix
+    ./nixos/modules/desktop.nix
+    ./nixos/modules/umbriel.nix
+    ./nixos/modules/niri.nix
+  ];
 
   nixpkgs.config.allowUnfree = true;
 
-  # Use the systemd-boot EFI boot loader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+  boot = {
+    # Use the systemd-boot EFI boot loader.
+    loader.systemd-boot.enable = true;
+    loader.efi.canTouchEfiVariables = true;
 
-  # Use latest kernel.
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+    # Use latest kernel.
+    kernelPackages = pkgs.linuxPackages_latest;
+  };
 
   # Configure network connections interactively with nmcli or nmtui.
+  networking.hostName = "legion5";
   networking.networkmanager.enable = true;
 
   # Set your time zone.
@@ -58,7 +63,16 @@
         enkia.tokyo-night
       ];
     })
-    nil
+    nil # Nix language server
+    nixfmt-rfc-style # `nixfmt` binary, used by conform.nvim
+    statix # Nix linter, used by nvim-lint
+    # nvim-treesitter builds parsers with the tree-sitter CLI + a C compiler.
+    # Both must come from nixpkgs: left to itself LazyVim installs a prebuilt
+    # tree-sitter via Mason, which NixOS cannot execute.
+    tree-sitter
+    gcc
+    lua-language-server # lua_ls; Mason's prebuilt copy cannot run here
+    stylua # Lua formatter, used by conform.nvim
     git
     stow
     neovim

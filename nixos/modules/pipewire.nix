@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+_:
 
 {
   security.rtkit.enable = true;

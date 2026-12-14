@@ -1,11 +1,19 @@
 { pkgs, ... }:
 
 {
-  home.username = "bailey";
-  home.homeDirectory = "/home/bailey";
+  home = {
+    username = "bailey";
+    homeDirectory = "/home/bailey";
 
-  # The release you started Home Manager on. Don't change it later.
-  home.stateVersion = "26.05";
+    # The release you started Home Manager on. Don't change it later.
+    stateVersion = "26.05";
+
+    # Your personal apps
+    packages = with pkgs; [
+      duf
+      fd
+    ];
+  };
 
   imports = [
     ./modules/shell.nix
@@ -14,11 +22,5 @@
     ./modules/luciole.nix
     ./modules/yazi.nix
     ./modules/kitty.nix
-  ];
-
-  # Your personal apps
-  home.packages = with pkgs; [
-    duf
-    fd
   ];
 }

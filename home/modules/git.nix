@@ -1,4 +1,4 @@
-{ ... }:
+_:
 
 {
   # Git: the name and email stamped on your commits

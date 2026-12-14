@@ -1,9 +1,12 @@
-{ pkgs, ... }:
+_:
 
 {
-  # kde
-  services.displayManager.sddm.enable = true;
-  services.displayManager.sddm.wayland.enable = true;
-  services.desktopManager.plasma6.enable = true;
-  services.xserver.xkb.layout = "gb";
+  services = {
+    # kde
+    displayManager.sddm.enable = true;
+    displayManager.sddm.wayland.enable = true;
+    desktopManager.plasma6.enable = true;
+
+    xserver.xkb.layout = "gb";
+  };
 }
