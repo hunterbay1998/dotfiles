@@ -27,8 +27,9 @@ q   # quit without saving
 ```
 
 ## Format a partition
+Formatting wipes the partition. Check the name with `lsblk` first.
 ```bash
-mkfs.ext4 /dev/sda1       # Linux partition
-mkfs.fat -F32 /dev/sda1   # EFI partition
-mkswap /dev/sda2           # swap partition
+sudo mkfs.ext4 /dev/sda1       # Linux partition
+sudo mkfs.fat -F32 /dev/sda1   # EFI partition
+sudo mkswap /dev/sda2          # swap partition
 ```

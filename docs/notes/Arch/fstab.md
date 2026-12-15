@@ -25,7 +25,7 @@ UUID=your-uuid-here  /mnt/myDrive  ext4  defaults  0  2
 - `UUID` — unique ID of the partition
 - `/mnt/myDrive` — where it mounts
 - `ext4` — filesystem type (could be ntfs, btrfs, etc.)
-- `defaults` — standard mount options
+- `defaults` — standard mount options. For extra drives use `defaults,nofail`, so the system still boots if the drive is unplugged or broken.
 - `0` — don't backup with dump
 - `2` — check disk on boot (use 1 for root, 2 for others, 0 to skip)
 

@@ -7,7 +7,7 @@ dd copies data byte by byte — used for writing ISOs to USB drives.
 sudo dd if=/path/to/file.iso of=/dev/sdX bs=4M status=progress
 ```
 - `if` — input file (your ISO)
-- `of` — output file (your USB drive — use `lsblk` to find it)
+- `of` — output file (your USB drive — use `lsblk` to find it). Use the whole disk (`/dev/sdb`), not a partition (`/dev/sdb1`).
 - `bs=4M` — block size, makes it faster
 - `status=progress` — shows progress
 

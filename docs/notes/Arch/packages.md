@@ -1,22 +1,42 @@
 # Packages
 
+Useful packages for an Arch Wayland desktop.
+
+## Compositors (window managers)
+| Package | Description |
+|---------|-------------|
+| `hyprland` | Tiling compositor with lots of eye candy |
+| `niri` | Scrollable tiling compositor |
+| `sway` | i3-style tiling compositor |
+| `xwayland-satellite` | Runs X11 apps under niri |
+
 ## Bar / Notifications
 | Package | Description |
 |---------|-------------|
-| `waybar` | Status bar for Wayland |
-| `swaync` | Notification centre for Wayland |
+| `waybar` | Status bar |
+| `swaync` | Notification centre |
+| `mako` | Simple notifications |
 
 ## Launchers
 | Package | Description |
 |---------|-------------|
-| `rofi` | App launcher and menu |
-| `wlogout` | Logout/power menu |
-| `hyprlauncher` | App launcher for Hyprland |
+| `rofi` | App launcher and menus |
+| `fuzzel` | Simple Wayland launcher |
+| `wofi` | Wayland launcher |
+
+## Login managers
+| Package | Description |
+|---------|-------------|
+| `sddm` | Themeable graphical login (see [[sddm]]) |
+| `greetd` | Minimal login manager that runs a greeter |
+| `ly` | Terminal-style login screen |
 
 ## Terminal
 | Package | Description |
 |---------|-------------|
 | `kitty` | GPU accelerated terminal |
+| `foot` | Lightweight Wayland terminal |
+| `tmux` | Terminal multiplexer |
 
 ## File Manager
 | Package | Description |
@@ -27,13 +47,16 @@
 ## Fonts
 | Package | Description |
 |---------|-------------|
-| `ttf-nerd-fonts-symbols` | Icon font used by terminals and bars |
+| `noto-fonts` | Good default font that covers most languages |
 | `ttf-jetbrains-mono-nerd` | Monospace coding font with icons |
+| `ttf-nerd-fonts-symbols` | Icon font used by terminals and bars |
 | `ttf-liberation` | Web compatible fonts |
 
 ## Audio
 | Package | Description |
 |---------|-------------|
+| `pipewire` + `wireplumber` | Audio server and session manager |
+| `pipewire-pulse` | Lets PulseAudio apps use PipeWire |
 | `pavucontrol` | GUI volume control |
 | `playerctl` | Control media players from the terminal |
 
@@ -47,16 +70,22 @@
 | `btop` | Terminal system monitor |
 | `nvtop` | GPU monitor |
 | `fastfetch` | System info display |
-| `pacman-contrib` | Extra pacman utilities |
+| `pacman-contrib` | Extra pacman utilities (`checkupdates`, `paccache`) |
+
+## Boot / Snapshots
+| Package | Description |
+|---------|-------------|
+| `plymouth` | Boot splash (see [[plymouth]]) |
+| `snapper` | btrfs snapshots |
+| `snap-pac` | Snapshot before and after every pacman run |
+| `zram-generator` | Compressed swap in RAM |
 
 ## Dev Tools
 | Package | Description |
 |---------|-------------|
 | `neovim` | Terminal text editor |
-| `dart-sass` | Compiles SCSS to CSS |
-| `gtk4-layer-shell` | Allows GTK4 apps to use Wayland layer shell |
-| `nodejs` | JavaScript runtime |
-| `npm` | Node package manager |
+| `nodejs` / `npm` | JavaScript runtime and package manager |
+| `github-cli` | `gh` |
 | `stow` | Manages dotfiles with symlinks |
 
 ## Zsh
@@ -64,6 +93,7 @@
 |---------|-------------|
 | `zsh-autosuggestions` | Suggests commands as you type |
 | `zsh-syntax-highlighting` | Colours valid/invalid commands |
+| `zsh-completions` | Extra completions |
 | `eza` | Modern replacement for `ls` |
 | `zoxide` | Smarter `cd` that learns your directories |
 | `fd` | Modern replacement for `find` |
@@ -72,17 +102,9 @@
 | `fzf` | Fuzzy finder for files and history |
 | `tldr` | Simplified man pages with examples |
 
-## AUR — AGS / Astal
-| Package | Description |
-|---------|-------------|
-| `aylurs-gtk-shell-git` | AGS — framework for building your own shell |
-| `libastal-meta` | All Astal libraries (battery, wifi, bluetooth etc.) |
-| `libcava` | Audio visualizer library |
-
 ## AUR — Zsh
 | Package | Description |
 |---------|-------------|
-| `zsh-theme-powerlevel10k-git` | Feature rich zsh prompt theme |
+| `fzf-tab` | Tab completion menu becomes fzf |
 | `zsh-autopair` | Auto closes brackets and quotes |
-| `zsh-history-substring-search` | Search history by typing part of a command |
 | `zsh-you-should-use` | Reminds you when you have an alias for a command |

@@ -8,7 +8,7 @@ ls -l
 ```
 Example output:
 ```
--rwxr-xr-- 1 bailey users 1234 Apr 7 file.sh
+-rwxr-xr-- 1 alice users 1234 Apr 7 file.sh
 ```
 
 Breaking it down:
@@ -27,10 +27,10 @@ Breaking it down:
 
 ## Real example
 ```
-drwxr-xr-x bailey users /mnt/games
+drwxr-xr-x alice users /mnt/games
 ```
 - `d` — it's a directory
-- `rwx` — bailey can read, write, and enter it
+- `rwx` — alice can read, write, and enter it
 - `r-x` — group `users` can read and enter but not write
 - `r-x` — everyone else can read and enter but not write
 
@@ -76,12 +76,12 @@ Letter reference:
 
 ### Change owner
 ```bash
-sudo chown bailey file.txt
+sudo chown alice file.txt
 ```
 
 ### Change owner and group
 ```bash
-sudo chown bailey:users file.txt
+sudo chown alice:users file.txt
 ```
 
 ### Change just the group
@@ -91,7 +91,7 @@ sudo chgrp users file.txt
 
 ### Apply to a whole folder
 ```bash
-sudo chown -R bailey:bailey /mnt/games
+sudo chown -R $USER:$USER /mnt/games
 ```
 `-R` means recursive — applies to everything inside.
 
@@ -99,7 +99,7 @@ sudo chown -R bailey:bailey /mnt/games
 
 ### Drive mounted but can't write to it
 ```bash
-sudo chown -R bailey:bailey /mnt/drivename
+sudo chown -R $USER:$USER /mnt/drivename
 ```
 
 ### Make a script executable
@@ -123,6 +123,6 @@ Every user belongs to groups. Group permissions apply if you're in that group.
 
 ```bash
 groups              # see what groups you're in
-sudo usermod -aG groupname bailey   # add yourself to a group
+sudo usermod -aG groupname $USER   # add yourself to a group
 ```
 Log out and back in after adding yourself to a group.

@@ -21,7 +21,7 @@ sudo systemctl enable --now smb
 Add this to `/etc/samba/smb.conf`:
 ```
 [MyShare]
-path = /home/bailey/shared
+path = /home/youruser/shared
 browseable = yes
 read only = no
 guest ok = yes

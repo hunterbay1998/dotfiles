@@ -1,4 +1,3 @@
-
 # SSHFS
 
 SSHFS lets you mount a remote server's filesystem locally over SSH.
@@ -32,5 +31,9 @@ sshfs user@serveraddress:/srv ~/server
 
 ## Mount automatically on boot (fstab)
 ```
-user@serveraddress:/remote/path /local/folder fuse.sshfs defaults,_netdev,auto 0 0
+user@serveraddress:/remote/path /home/youruser/server fuse.sshfs defaults,_netdev,nofail,IdentityFile=/home/youruser/.ssh/id_ed25519,allow_other 0 0
 ```
+- Use full paths. fstab mounts as root at boot, so `~` won't work.
+- `IdentityFile` points at your SSH key, because root doesn't have it.
+- `allow_other` lets your user see the files, since root mounted them. It needs `user_allow_other` uncommented in `/etc/fuse.conf`.
+- `nofail` lets the system boot if the server is down.
