@@ -20,5 +20,6 @@ video/webm=mpv.desktop
 video/quicktime=mpv.desktop
 video/x-msvideo=mpv.desktop
 x-scheme-handler/magnet=org.qbittorrent.qBittorrent.desktop
+x-scheme-handler/codex=chatgpt.desktop
 
 [Added Associations]

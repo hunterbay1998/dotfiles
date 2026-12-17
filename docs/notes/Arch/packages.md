@@ -3,19 +3,19 @@
 Useful packages for an Arch Wayland desktop.
 
 ## Compositors (window managers)
-| Package | Description |
-|---------|-------------|
-| `hyprland` | Tiling compositor with lots of eye candy |
-| `niri` | Scrollable tiling compositor |
-| `sway` | i3-style tiling compositor |
-| `xwayland-satellite` | Runs X11 apps under niri |
+| Package              | Description                              |
+| -------------------- | ---------------------------------------- |
+| `hyprland`           | Tiling compositor with lots of eye candy |
+| `niri`               | Scrollable tiling compositor             |
+| `sway`               | i3-style tiling compositor               |
+| `xwayland-satellite` | Runs X11 apps under niri                 |
 
 ## Bar / Notifications
-| Package | Description |
-|---------|-------------|
-| `waybar` | Status bar |
-| `swaync` | Notification centre |
-| `mako` | Simple notifications |
+| Package    | Description                |
+| ---------- | -------------------------- |
+| `noctalia` | full shell                 |
+| `waybar`   | lightweight bar for deskop |
+| `mako`     | notification daemon        |
 
 ## Launchers
 | Package | Description |
