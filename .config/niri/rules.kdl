@@ -12,6 +12,7 @@ window-rule {
     match app-id="yazi"
     match app-id="nvpn"
     match app-id="keybinds"
+    match app-id="weblinks"
     match app-id="dropterm"
     draw-border-with-background false
     background-effect {
@@ -115,6 +116,14 @@ window-rule {
 // nvpn (NordVPN fzf menu): small floating window
 window-rule {
     match app-id="nvpn"
+    open-floating true
+    default-column-width { fixed 760; }
+    default-window-height { fixed 460; }
+}
+
+// Web links (Mod+Shift+Space): small floating window
+window-rule {
+    match app-id="weblinks"
     open-floating true
     default-column-width { fixed 760; }
     default-window-height { fixed 460; }

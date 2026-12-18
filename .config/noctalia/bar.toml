@@ -27,3 +27,11 @@ order = [ "default" ]
         opacity = 0.64999997615814209
         padding = 8.0
         radius = 6.0
+
+    # MacBook Air: the notch covers the middle of the bar, so keep the center
+    # empty there. Matches the screen's description, not eDP-1, so other laptops
+    # keep the normal layout.
+    [bar.default.monitor.macbook]
+    match = "Apple Panel"
+    center = []
+    end = [ "media", "tray", "Update", "bluetooth", "clipboard", "wallpaper", "group:g1", "clock" ]
