@@ -28,7 +28,8 @@
 "Mod+N" = "spawn kitty --class nvpn -e python3 /home/bailey/.config/umbriel/scripts/control-panel/pages/nvpn.py"
 "Mod+Shift+Slash" = "spawn kitty --class keybinds -e python3 /home/bailey/.config/umbriel/scripts/control-panel/pages/keybinds.py"
 # Noctalia power menu and settings
-"Mod+Escape" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+# Power menu in the Quickshell launcher (same as niri); Esc closes it
+"Mod+Escape" = { action = "spawn qs ipc call launcher toggleTree power", repeat = false }
 "Mod+Shift+Escape" = { action = "spawn noctalia msg settings-toggle", repeat = false }
 "Mod+Shift+Return" = { action = "spawn chromium", repeat = false }
 "Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
