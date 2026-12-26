@@ -19,13 +19,15 @@ def git_status():
 
 def git_add():
     run(["git", "add", "."])
+    print("git added")
 
 def git_commit():
-    message = input("> ")
+    message = input("What is your comment\n> ")
     run(["git", "commit", "-m", message])
 
 def git_push():
     run(["git", "push"])
+    print("Pushing to github")
 
 
 
