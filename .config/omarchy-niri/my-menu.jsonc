@@ -1,0 +1,10 @@
+{
+  // Your own menu entries. Saved changes show up straight away.
+  // "mine" is the submenu; "mine.something" is a row inside it.
+  "mine": {"icon":"󰓎","label":"My tools"},
+  "mine.weblinks": {"icon":"󰖟","label":"Web links","action":"/home/bailey/.local/bin/menu-kitty --class weblinks -e python3 /home/bailey/.config/umbriel/scripts/control-panel/pages/weblinks.py"},
+  "mine.control": {"icon":"󰒓","label":"Control menu","action":"/home/bailey/.local/bin/menu-kitty -T control.py -e python3 /home/bailey/.config/umbriel/scripts/control-panel/control.py"},
+  "mine.nordvpn": {"icon":"󰖂","label":"NordVPN","aliases":["vpn"],"action":"/home/bailey/.local/bin/menu-kitty --class nvpn -e python3 /home/bailey/.config/umbriel/scripts/control-panel/pages/nvpn.py"},
+  // The script only turns the laptop screen off while another monitor is on.
+  "mine.laptop-screen": {"icon":"󰌢","label":"Laptop screen","action":"/home/bailey/.local/bin/laptop-screen toggle"}
+}

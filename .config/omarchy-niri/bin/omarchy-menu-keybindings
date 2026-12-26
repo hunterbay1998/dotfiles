@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Stand-in for Omarchy's command of the same name: reads niri's binds, not Hyprland's.
+
+  omarchy-menu-keybindings --records              one "keys -> title<TAB>run<TAB>action" per bind
+  omarchy-menu-keybindings --dispatch run ACTION  run a bind's action through niri
+"""
+import re
+import shlex
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+NIRI = Path.home() / ".config/niri"
+FILES = ["keybinds.kdl", "superwhisper.kdl"]
+COLUMN = 35  # the width Omarchy pads keys to
+BIND = re.compile(r'^\s*([A-Za-z0-9_+]+)((?:\s+[a-z-]+=(?:"[^"]*"|\S+))*)\s*\{\s*(.*?)\s*;?\s*\}\s*(?://.*)?$')
+TITLE = re.compile(r'hotkey-overlay-title="([^"]*)"')
+MODS = {"mod": "SUPER", "super": "SUPER", "ctrl": "CTRL", "control": "CTRL", "shift": "SHIFT", "alt": "ALT"}
+ORDER = ["SUPER", "SHIFT", "CTRL", "ALT"]
+KEYS = {
+    "slash": "/", "comma": ",", "period": ".", "minus": "-", "equal": "=", "grave": "`",
+    "bracketleft": "[", "bracketright": "]", "page_up": "PAGE UP", "page_down": "PAGE DOWN",
+    "wheelscrollup": "SCROLL UP", "wheelscrolldown": "SCROLL DOWN",
+    "wheelscrollleft": "SCROLL LEFT", "wheelscrollright": "SCROLL RIGHT",
+    "xf86audioraisevolume": "VOLUME UP", "xf86audiolowervolume": "VOLUME DOWN",
+    "xf86audiomute": "MUTE", "xf86audiomicmute": "MIC MUTE", "xf86audioplay": "PLAY",
+    "xf86audiostop": "STOP", "xf86audioprev": "PREVIOUS", "xf86audionext": "NEXT",
+    "xf86monbrightnessup": "BRIGHTNESS UP", "xf86monbrightnessdown": "BRIGHTNESS DOWN",
+}
+
+
+def chord(combo):
+    parts = combo.split("+")
+    mods = {MODS[m.lower()] for m in parts[:-1] if m.lower() in MODS}
+    key = KEYS.get(parts[-1].lower(), parts[-1].upper())
+    held = " ".join(m for m in ORDER if m in mods)
+    return f"{held} + {key}" if held else key
+
+
+def records():
+    rows = {}  # binds with the same title and action share a row
+    for name in FILES:
+        path = NIRI / name
+        if not path.exists():
+            continue
+        for line in path.read_text().splitlines():
+            match = None if line.lstrip().startswith("//") else BIND.match(line)
+            if not match:
+                continue
+            combo, props, action = match.groups()
+            title = TITLE.search(props)
+            rows.setdefault((title[1] if title else action, action), []).append(chord(combo))
+    for (title, action), keys in rows.items():
+        lines = [keys[0]]
+        for key in keys[1:]:
+            if len(lines[-1]) + len(key) + 3 <= COLUMN:
+                lines[-1] += f" / {key}"
+            else:
+                lines.append(key)  # too wide to share, so it gets its own row
+        for shown in lines:
+            print(f"{shown:<{COLUMN}} → {title}\trun\t{action}")
+
+
+def dispatch(action):
+    name, *args = shlex.split(action)
+    flags = [f"--{a}" for a in args if re.fullmatch(r"[a-z-]+=(true|false|\d+)", a)]
+    plain = [a for a in args if f"--{a}" not in flags]
+    time.sleep(0.2)  # let the menu close, so it acts on the window you were in
+    subprocess.run(["niri", "msg", "action", name, *flags, *(["--", *plain] if plain else [])])
+
+
+if sys.argv[1:2] == ["--records"]:
+    records()
+elif sys.argv[1:2] == ["--dispatch"] and len(sys.argv) == 4:
+    dispatch(sys.argv[3])
+else:
+    sys.exit(__doc__)

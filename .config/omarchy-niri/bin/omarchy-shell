@@ -1,0 +1,26 @@
+#!/bin/bash
+# Stand-in for Omarchy's IPC client, seen only by commands the menu runs.
+# Sends what this shell can do here; there is no other Omarchy shell.
+dir=$(dirname "$(dirname "$(readlink -f "$0")")")
+quiet=0
+if [[ ${1:-} == -q ]]; then quiet=1; shift; fi
+
+fail() {
+  (( quiet )) && exit 0
+  echo "omarchy-shell: not available on niri: $1" >&2
+  exit 1
+}
+
+payload=${4:-}
+[[ -n $payload ]] || payload='{}'
+case "${1:-} ${2:-}" in
+  "shell summon" | "shell toggle")
+    reply=$(qs -p "$dir" ipc call shell "$2" "$3" "$payload" 2>/dev/null)
+    [[ $reply == ok ]] || fail "$3"
+    ;;
+  "shell hide") qs -p "$dir" ipc call shell hide "$3" ;;
+  "shell applyTheme") qs -p "$dir" ipc call shell applyTheme "$3" "$4" ;;
+  # The wallpaper is Noctalia's here, so only the colors are used.
+  "background themeTransition") qs -p "$dir" ipc call shell applyTheme "$6" "$7" ;;
+  *) fail "$*" ;;
+esac

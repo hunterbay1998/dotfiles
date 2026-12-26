@@ -1,0 +1,4 @@
+#!/bin/sh
+# kitty for the fzf menus: solid background and roomier text, like the Omarchy menu.
+# Takes normal kitty arguments.
+exec kitty -o background_opacity=1 -o window_padding_width=10 -o font_size=12.5 "$@"

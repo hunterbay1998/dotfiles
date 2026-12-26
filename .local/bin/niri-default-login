@@ -1,0 +1,35 @@
+#!/bin/bash
+# Make boot sign in to niri instead of Omarchy's Hyprland.
+#
+#   sudo ~/.local/bin/niri-default-login
+#
+# Only changes autologin. The Omarchy login screen (shown after logging out)
+# still starts Hyprland, so it's the way back if niri breaks.
+# Undo:  sudo omarchy-system-login bailey --autologin
+# Run this again if Omarchy ever rewrites /etc/greetd/config.toml.
+set -euo pipefail
+
+root=${ROOT:-}   # for testing on a copy
+config=$root/etc/greetd/config.toml
+launcher=/usr/local/bin/niri-login-session
+
+[[ -n $root ]] || (( EUID == 0 )) || { echo "Run this with sudo." >&2; exit 1; }
+command -v niri-session >/dev/null || { echo "niri-session not found; nothing changed." >&2; exit 1; }
+grep -q '^\[initial_session\]' "$config" || { echo "No autologin in $config; nothing changed." >&2; exit 1; }
+
+install -d "$root/usr/local/bin"
+cat >"$root$launcher.new" <<'S'
+#!/bin/bash
+# Started by greetd at boot (see ~/.local/bin/niri-default-login).
+# Omarchy's PAM setup labels every session Hyprland; correct that for niri.
+export XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=niri XDG_CURRENT_DESKTOP=niri
+exec systemd-cat --identifier=niri-session niri-session
+S
+chmod 0755 "$root$launcher.new"
+mv -f "$root$launcher.new" "$root$launcher"
+
+sed "/^\[initial_session\]/,/^\[/ s|^command = .*|command = \"$launcher\"|" "$config" >"$config.new"
+grep -qF "command = \"$launcher\"" "$config.new" || { rm -f "$config.new"; echo "Couldn't edit $config; nothing changed." >&2; exit 1; }
+chmod 0644 "$config.new"
+mv -f "$config.new" "$config"
+echo "Done. The next boot starts niri."

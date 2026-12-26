@@ -1,0 +1,24 @@
+#!/bin/bash
+# Open Omarchy's menu on niri, starting it if needed.
+#   omarchy-niri-menu [toggle|summon|close|refresh|start|stop] [route]
+#   omarchy-niri-menu keybindings
+dir=$(dirname "$(dirname "$(readlink -f "$0")")")
+verb=${1:-toggle}
+route=${2:-root}
+export OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
+call() { qs -p "$dir" ipc call menu "$@" 2>/dev/null; }
+
+if [[ $verb == stop ]]; then exec qs -p "$dir" kill; fi
+if [[ $(call ping) != ok ]]; then
+  [[ $verb != close ]] || exit 0
+  # Children find the stand-in omarchy-shell in bin/ before the real one.
+  PATH="$dir/bin:$PATH" qs -d -n -p "$dir" >/dev/null
+  for _ in {1..100}; do [[ $(call ping) == ok ]] && break; sleep 0.05; done
+fi
+case $verb in
+  start) ;;
+  toggle|summon) call "$verb" "$(jq -nc --arg menu "$route" '{menu: $menu}')" ;;
+  keybindings) call toggle '{"mode":"keybindings"}' ;;
+  close|refresh) call "$verb" ;;
+  *) echo "Usage: omarchy-niri-menu [toggle|summon|close|refresh|start|stop|keybindings] [route]" >&2; exit 2 ;;
+esac

@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Suspend, then report battery drain and which interrupts fired meanwhile.
+
+  suspend-check              suspend now; report after you wake the laptop
+  suspend-check --dry-run 5  don't suspend, just measure 5 awake seconds
+"""
+import argparse, glob, json, os, subprocess, sys, time
+
+BAT = "/sys/class/power_supply/macsmc-battery/"
+AC = "/sys/class/power_supply/macsmc-ac/online"
+STATS = "/sys/power/suspend_stats/"
+OUT = os.path.expanduser("~/.local/state/suspend-check")
+
+
+def read(path, default=None):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return default
+
+
+def num(path):
+    return int(read(path, "0") or 0)
+
+
+def interrupts():
+    with open("/proc/interrupts") as f:
+        ncpu = len(f.readline().split())
+        out = {}
+        for line in f:
+            irq, _, rest = line.partition(":")
+            parts = rest.split()
+            counts = []
+            for p in parts[:ncpu]:
+                if not p.isdigit():
+                    break
+                counts.append(int(p))
+            name = " ".join(parts[len(counts):])
+            out[f"{irq.strip()}: {name}"] = sum(counts)
+    return out
+
+
+def s2idle():
+    out = {}
+    for p in glob.glob("/sys/devices/system/cpu/cpu*/cpuidle/state*/s2idle/usage"):
+        cpu = p.split("/")[5]
+        out[cpu] = out.get(cpu, 0) + num(p)
+    return out
+
+
+def wakeups():
+    out = {}
+    for d in glob.glob("/sys/class/wakeup/*"):
+        name = f"{read(d + '/name', '?')} ({os.path.basename(d)})"
+        out[name] = num(d + "/event_count")
+    return out
+
+
+def snapshot():
+    return {
+        "boottime": time.clock_gettime(time.CLOCK_BOOTTIME),
+        "monotonic": time.clock_gettime(time.CLOCK_MONOTONIC),
+        "wall": time.strftime("%F %T"),
+        "charge_uah": num(BAT + "charge_now"),
+        "full_uah": num(BAT + "charge_full"),
+        "voltage_uv": num(BAT + "voltage_now"),
+        "ac": num(AC),
+        "success": num(STATS + "success"),
+        "fail": num(STATS + "fail"),
+        "s2idle": s2idle(),
+        "wakeups": wakeups(),
+        "interrupts": interrupts(),
+    }
+
+
+def diff(a, b):
+    d = {k: v - a.get(k, 0) for k, v in b.items()}
+    return sorted(((k, v) for k, v in d.items() if v > 0), key=lambda x: -x[1])
+
+
+def suspend(before):
+    r = subprocess.run(["systemctl", "suspend"])
+    if r.returncode:
+        sys.exit("systemctl suspend failed")
+    # systemctl can return before the machine sleeps, so wait for the kernel's
+    # counters to move. Monotonic time stands still during suspend.
+    end = time.monotonic() + 60
+    while time.monotonic() < end:
+        if num(STATS + "success") > before["success"]:
+            return
+        if num(STATS + "fail") > before["fail"]:
+            sys.exit("Suspend failed. See: journalctl -k -b | grep PM:")
+        time.sleep(0.1)
+    sys.exit("The laptop did not suspend within 60 seconds.")
+
+
+def report(a, b, dry):
+    total = b["boottime"] - a["boottime"]
+    asleep = total - (b["monotonic"] - a["monotonic"])
+    secs = total if dry else asleep
+    print(f"{a['wall']} -> {b['wall']}")
+    print(f"Asleep for {asleep:.0f} s ({asleep / 60:.1f} min)" if not dry
+          else f"DRY RUN: awake for {total:.0f} s")
+    if secs < 1:
+        print("No measurable sleep time, so there is nothing to report.")
+        return
+
+    used = a["charge_uah"] - b["charge_uah"]
+    if a["ac"] or b["ac"]:
+        print("Battery: charger was connected, so drain is not meaningful")
+    elif a["full_uah"]:
+        watts = used / 1e6 * (a["voltage_uv"] + b["voltage_uv"]) / 2e6 / (total / 3600)
+        pct = 100 * used / a["full_uah"]
+        print(f"Battery: {used / 1000:.0f} mAh used ({pct:.2f}%), "
+              f"{pct / (total / 3600):.1f}%/hour, about {watts:.2f} W")
+        if total < 1800:
+            print("  (under 30 min: drain is a rough figure)")
+
+    print("\nTimes each CPU re-entered s2idle (1.0/s = woken every second):")
+    for cpu, n in sorted(diff(a["s2idle"], b["s2idle"])) or [("none", 0)]:
+        print(f"  {cpu:6} {n:8}  {n / secs:6.2f}/s")
+
+    print("\nInterrupts, busiest first (includes a burst from sleep/wake itself):")
+    for name, n in diff(a["interrupts"], b["interrupts"])[:20]:
+        print(f"  {n:8}  {n / secs:7.2f}/s  {name}")
+
+    print("\nWakeup source events:")
+    for name, n in diff(a["wakeups"], b["wakeups"]) or [("none", 0)]:
+        print(f"  {n:8}  {name}")
+
+
+ap = argparse.ArgumentParser(description=__doc__,
+                             formatter_class=argparse.RawDescriptionHelpFormatter)
+ap.add_argument("--dry-run", type=float, metavar="SECS",
+                help="measure SECS awake seconds instead of suspending")
+args = ap.parse_args()
+dry = args.dry_run is not None
+
+os.makedirs(OUT, exist_ok=True)
+before = snapshot()
+if dry:
+    time.sleep(args.dry_run)
+else:
+    suspend(before)
+after = snapshot()
+path = f"{OUT}/{time.strftime('%Y%m%d-%H%M%S')}{'-dry' if dry else ''}.json"
+with open(path, "w") as f:
+    json.dump({"before": before, "after": after}, f, indent=1)
+report(before, after, dry)
+print(f"\nRaw data: {path}")

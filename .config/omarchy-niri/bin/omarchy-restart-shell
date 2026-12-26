@@ -1,0 +1,3 @@
+#!/bin/bash
+# Nothing to restart on niri; the real one would wait a minute for a shell.
+exit 0
