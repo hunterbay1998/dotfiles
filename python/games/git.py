@@ -5,11 +5,17 @@ def run(cmd):
     return result
 
 
+GREEN = "\033[32m"
+RED = "\033[31m"
+RESET = "\033[0m"
+
+
 def menu():
     print("1: git status")
-    print("2: git add .")
-    print("3: git commit -m")
-    print("4: git push")
+    print("2: git pull")
+    print("3: git add .")
+    print("4: git commit -m")
+    print("5: git push")
     print("q: quit")
 
 menu()
@@ -17,9 +23,13 @@ menu()
 def git_status():
     run(["git", "status"])
 
+def git_pull():
+    run(["git", "pull"])
+    print(f"{GREEN}git pulled{RESET}")
+
 def git_add():
     run(["git", "add", "."])
-    print("git added")
+    print(f"{GREEN}git added{RESET}")
 
 def git_commit():
     message = input("What is your comment\n> ")
@@ -27,7 +37,7 @@ def git_commit():
 
 def git_push():
     run(["git", "push"])
-    print("Pushing to github")
+    print(f"{GREEN}Pushed to github{RESET}")
 
 
 
@@ -39,12 +49,15 @@ while True:
             git_status()
 
         elif choice == "2":
-            git_add()
+            git_pull()
 
         elif choice == "3":
+            git_add()
+        
+        elif choice == "4":
             git_commit()
 
-        elif choice == "4":
+        elif choice == "5":
             git_push()
             break
 
@@ -52,10 +65,10 @@ while True:
             break
 
         else:
-            print("Invalid options")
+            print(f"{RED}Invalid options{RESET}")
 
     except subprocess.CalledProcessError:
-        print("Git command failed")
+        print(f"{RED}Git command failed{RESET}")
 
 
 
