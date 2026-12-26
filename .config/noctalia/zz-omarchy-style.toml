@@ -1,0 +1,106 @@
+# Makes the bar and panels look like the Omarchy menu (Super+Space).
+# Loaded last, so it wins over the other files here. Delete it to undo.
+# Colours are in palettes/Omarchy-Menu.json.
+
+[theme]
+custom_palette = "Omarchy-Menu"
+
+[shell]
+font_family = "JetBrainsMono Nerd Font"
+corner_radius_scale = 1.0
+button_borders = false
+card_borders = false
+input_borders = false
+
+    [shell.panel]
+    border_color = "on_surface"
+    border_width = 2.0
+    shadow = false
+    transparency_mode = "solid"
+
+    [shell.launcher]
+    categories = false
+    compact = false
+    layout = "simple"
+    search_position = "top"
+    width = 420
+
+[bar.default]
+# The bar itself is invisible; only the pills show, all in the menu colour.
+background_opacity = 0.0
+compositor_blur = false
+border_width = 0.0
+capsule = true
+capsule_fill = "surface"
+capsule_opacity = 1.0
+capsule_radius = 12.0
+capsule_border = "on_surface"
+capsule_border_width = 1.0
+contact_shadow = false
+shadow = false
+
+    [[bar.default.capsule_group]]
+    accordion = false
+    accordion_direction = "end"
+    enabled = true
+    fill = "surface"
+    border = "on_surface"
+    id = "g1"
+    members = [ "volume", "network", "notifications", "brightness", "battery", "session" ]
+    opacity = 1.0
+    padding = 8.0
+    radius = 12.0
+
+[widget.Update]
+icon_color = "on_surface"
+
+[widget.battery]
+color = "on_surface"
+show_label = true
+
+[widget.bluetooth]
+icon_color = "on_surface"
+
+[widget.brightness]
+icon_color = "on_surface"
+
+[widget.clipboard]
+icon_color = "on_surface"
+
+[widget.network]
+icon_color = "on_surface"
+
+[widget.session]
+icon_color = "on_surface"
+
+[widget.volume]
+icon_color = "on_surface"
+
+[widget.wallpaper]
+icon_color = "on_surface"
+
+[widget.workspaces]
+font_family = "JetBrainsMono Nerd Font"
+occupied_color = "on_surface"
+
+# The dock matches the bar pills.
+[dock]
+background_opacity = 1.0
+border = "on_surface"
+border_width = 1.0
+compositor_blur = false
+shadow = false
+
+# Notifications match the bar pills too.
+[notification]
+background_opacity = 1.0
+border = true
+border_color = "on_surface"
+border_width = 1.0
+
+# Volume, brightness and other pop-ups.
+[osd]
+background_opacity = 1.0
+border = true
+border_color = "on_surface"
+border_width = 1.0
