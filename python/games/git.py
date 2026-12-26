@@ -7,18 +7,20 @@ def run(cmd):
 
 GREEN = "\033[32m"
 RED = "\033[31m"
+BOLD = "\033[1m"
+GREY = "\033[38;5;246m"
 RESET = "\033[0m"
 
 
 def menu():
-    print("1: git status")
-    print("2: git pull")
-    print("3: git add .")
-    print("4: git commit -m")
-    print("5: git push")
-    print("q: quit")
+    print(f"{BOLD}1{RESET}{GREY}: git status{RESET}")
+    print(f"{BOLD}2{RESET}{GREY}: git add .{RESET}")
+    print(f"{BOLD}3{RESET}{GREY}: git commit -m{RESET}")
+    print(f"{BOLD}4{RESET}{GREY}: git push{RESET}")
+    print(f"{BOLD}5{RESET}{GREY}: git pull{RESET}")
+    print(f"{BOLD}q{RESET}{GREY}: quit{RESET}")
 
-menu()
+menu()              
 
 def git_status():
     run(["git", "status"])
@@ -49,19 +51,20 @@ while True:
             git_status()
 
         elif choice == "2":
-            git_pull()
+            git_add()
 
         elif choice == "3":
-            git_add()
-        
-        elif choice == "4":
             git_commit()
 
-        elif choice == "5":
+        elif choice == "4":
             git_push()
             break
 
+        elif choice == "5":
+            git_pull()
+
         elif choice == "q":
+            print(f"{GREEN}Quitting{RESET}")
             break
 
         else:
