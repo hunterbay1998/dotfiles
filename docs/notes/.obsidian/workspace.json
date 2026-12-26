@@ -13,12 +13,15 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Arch/rsync.md",
+                "file": "python/subprocess.md",
                 "mode": "source",
-                "source": false
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "rsync"
+              "title": "subprocess"
             }
           }
         ]
@@ -186,6 +189,7 @@
   },
   "active": "fc11f60b5d727523",
   "lastOpenFiles": [
+    "Arch/rsync.md",
     "Arch/plymouth.md",
     "Arch/permissions.md",
     "Arch/paru.md",
@@ -200,7 +204,6 @@
     "Arch/packages.md",
     "Arch/Arch.md",
     "Arch/commands.md",
-    "Arch/rsync.md",
     "Arch/Arch.md.tmp.27857.1bb3449bd4dc",
     "Arch/sddm.md.tmp.27857.51c3cafabb55",
     "Arch/paru.md.tmp.27857.d207899098b8",

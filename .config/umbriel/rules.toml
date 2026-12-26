@@ -12,6 +12,11 @@
 match.app_id = "^(kitty|yazi|btop|nvpn|keybinds|weblinks)$"
 blur = true
 
+# Terminals and fzf menus: the Quickshell menus' pale outline instead of blue
+[[window_rule]]
+match.app_id = "^(kitty|yazi|btop|nvpn|keybinds|weblinks)$"
+border_color_focused = "#a9b1d6"
+
 # update.sh in kitty
 [[window_rule]]
 match.app_id = "^kitty$"

@@ -23,6 +23,7 @@ HELP = "Enter: toggle/open · ←/→: adjust · Esc: quit"
 IMAGES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
 PALETTES = ["Ayu", "Catppuccin", "Dracula", "Eldritch", "Gruvbox", "Kanagawa", "Nord",
             "Rosé Pine", "Tokyo-Night"]
+CUSTOM_PALETTES = Path.home() / ".config" / "noctalia" / "palettes"
 # row key: (Umbriel config key, label, default, step, min, max)
 NUMBERS = {"gaps": ("layout.gap", "Window gaps", 8, 5, 0, 60),
            "border": ("appearance.border_width", "Window border", 2, 1, 0, 10)}
@@ -139,6 +140,8 @@ def pick_scheme():
     items = [f"wallpaper|{wall_scheme}\t{'●' if cur.startswith('wallpaper') else ' '} "
              f"Colours from the wallpaper ({wall_scheme})"]
     items += [f"builtin|{p}\t{'●' if cur == f'builtin {p}' else ' '} {p}" for p in PALETTES]
+    items += [f"custom|{p.stem}\t{'●' if cur == f'custom {p.stem}' else ' '} {p.stem} (yours)"
+              for p in sorted(CUSTOM_PALETTES.glob("*.json"))]
     _, choice = ui.fzf(items, "Colour scheme", keyed=True, header="Enter: apply · Esc: back")
     if choice is None:
         return ""

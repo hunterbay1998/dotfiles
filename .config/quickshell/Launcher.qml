@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -11,7 +10,16 @@ PanelWindow {
 
     // "" is the start menu; anything else is a tree we've drilled into.
     property string mode: ""
+    // Tree opened directly by a keybind, or "". Escape closes from there
+    // instead of unwinding to the start menu.
+    property string directTree: ""
+    // Key of the power action waiting for a second Enter, or "".
+    property string confirmKey: ""
     readonly property string query: search.text.trim().toLowerCase()
+
+    readonly property bool showDetail: mode === "" && query !== ""
+    // Last pointer position seen over a row since opening, or null.
+    property var pointer: null
 
     visible: false
     color: "transparent"
@@ -22,12 +30,26 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell-launcher"
     anchors { top: true; bottom: true; left: true; right: true }
 
+    function showTree(tree) {
+        show();
+        enter(tree);
+        directTree = tree;
+    }
+
     function show() {
+        directTree = "";
+        pointer = null;
         mode = "";
+        confirmKey = "";
         search.text = "";
         list.currentIndex = 0;
         visible = true;
         search.forceActiveFocus();
+    }
+
+    function selectFirst() {
+        list.currentIndex = 0;
+        list.positionViewAtBeginning();
     }
 
     function hide() {
@@ -43,6 +65,7 @@ PanelWindow {
 
     function enter(tree) {
         mode = tree;
+        confirmKey = "";
         search.text = "";
         list.currentIndex = 0;
     }
@@ -50,7 +73,11 @@ PanelWindow {
     // Escape and backspace both unwind one level at a time: clear the query,
     // then leave the tree, then close.
     function back() {
-        if (search.text !== "")
+        if (directTree !== "" && mode === directTree)
+            hide();
+        else if (confirmKey !== "")
+            confirmKey = "";
+        else if (search.text !== "")
             search.text = "";
         else if (mode !== "")
             enter("");
@@ -68,7 +95,7 @@ PanelWindow {
                 kind: "category",
                 name: "Applications",
                 desc: DesktopEntries.applications.values.length + " installed",
-                glyph: "",
+                glyph: "\uf009",
                 icon: "",
                 payload: "apps"
             },
@@ -77,10 +104,42 @@ PanelWindow {
                 kind: "category",
                 name: "Web Links",
                 desc: WebLinks.links.length + " bookmarked",
-                glyph: "",
+                glyph: "\uf0ac",
                 icon: "",
                 payload: "weblinks"
+            },
+            {
+                key: "cat:power",
+                kind: "category",
+                name: "Power",
+                desc: "Lock, sleep, log out, restart, shut down",
+                glyph: "\uf011",
+                icon: "",
+                payload: "power"
             }
+        ];
+    }
+
+    // Noctalia owns the lock screen, so its session actions do the work.
+    // `confirm` entries need activating twice.
+    function powerEntries() {
+        const item = (action, name, desc, extra, glyph, confirm) => ({
+            key: "power:" + action,
+            kind: "power",
+            name: name,
+            desc: desc,
+            extra: extra,
+            glyph: glyph,
+            icon: "",
+            confirm: confirm,
+            payload: action
+        });
+        return [
+            item("lock", "Lock", "Lock the screen", "", "\uf023", false),
+            item("lock-and-suspend", "Sleep", "Lock, then suspend", "", "\uf186", false),
+            item("logout", "Log out", "End this session", "logout exit quit", "\uf08b", true),
+            item("reboot", "Restart", "Reboot the computer", "", "\uf021", true),
+            item("shutdown", "Shut down", "Turn the computer off", "shutdown poweroff", "\uf011", true)
         ];
     }
 
@@ -105,7 +164,7 @@ PanelWindow {
             name: l.name,
             desc: l.url,
             extra: l.tags || "",
-            glyph: l.glyph || "",
+            glyph: l.glyph || "\uf0ac",
             icon: "",
             payload: l
         }));
@@ -147,7 +206,11 @@ PanelWindow {
             // Typing at the start menu searches every tree at once.
             return q === ""
                 ? categoryEntries()
-                : rank(appEntries().concat(weblinkEntries()), q).concat(searchRow(q));
+                : rank(appEntries().concat(weblinkEntries(), powerEntries()), q).concat(searchRow(q));
+
+        // Fixed order: power actions shouldn't move around with use.
+        if (mode === "power")
+            return q === "" ? powerEntries() : rank(powerEntries(), q);
 
         const pool = mode === "apps" ? appEntries() : weblinkEntries();
         const listed = q === "" ? byUsage(pool) : rank(pool, q);
@@ -163,7 +226,7 @@ PanelWindow {
             name: "Search the web for “" + search.text.trim() + "”",
             desc: "DuckDuckGo",
             extra: "",
-            glyph: "",
+            glyph: "\uf002",
             icon: "",
             payload: search.text.trim()
         }];
@@ -175,6 +238,16 @@ PanelWindow {
 
         if (e.kind === "category") {
             enter(e.payload);
+            return;
+        }
+
+        if (e.kind === "power") {
+            if (e.confirm && confirmKey !== e.key) {
+                confirmKey = e.key;
+                return;
+            }
+            hide();
+            Quickshell.execDetached(["noctalia", "msg", "session", e.payload]);
             return;
         }
 
@@ -203,6 +276,14 @@ PanelWindow {
         id: entryModel
         objectProp: "key"
         values: root.buildEntries()
+        // The list follows the selected item as rows move around it, so put
+        // the selection back on the best match once the new rows are in.
+        onValuesChanged: Qt.callLater(root.selectFirst)
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.scrim
     }
 
     // Click anywhere outside the card to dismiss.
@@ -213,88 +294,87 @@ PanelWindow {
 
     Rectangle {
         id: card
-        anchors.centerIn: parent
-        width: 620
-        height: 520
-        color: Theme.alpha(Theme.bg, 0.97)
+
+        // Centred for the full list of the current tree. Searching keeps that
+        // top edge, so the card doesn't jump around while typing.
+        readonly property int rowLimit: 8
+        readonly property int fullRows: Math.min(rowLimit,
+            root.mode === "apps" ? DesktopEntries.applications.values.length
+            : root.mode === "weblinks" ? WebLinks.links.length
+            : root.mode === "power" ? root.powerEntries().length
+            : root.categoryEntries().length)
+        readonly property int chrome: Theme.padding * 2 + Theme.headerHeight + Theme.headerGap
+        readonly property int fullHeight: chrome + Math.max(1, fullRows) * (Theme.rowHeight + Theme.rowGap) - Theme.rowGap
+        readonly property int rowStep: (root.showDetail ? Theme.detailRowHeight : Theme.rowHeight) + Theme.rowGap
+        readonly property int maxRows: Math.max(1, Math.min(rowLimit, Math.floor((parent.height - y - 10 - chrome + Theme.rowGap) / rowStep)))
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(10, Math.round((parent.height - fullHeight) / 2))
+        width: Theme.cardWidth
+        height: chrome + Math.max(1, Math.min(list.count, maxRows)) * rowStep - Theme.rowGap
+        color: Theme.bg
         radius: Theme.rounding
-        border.width: 1
-        border.color: Theme.alpha(Theme.accent, 0.35)
-        antialiasing: true
+        border.width: Theme.borderWidth
+        border.color: Theme.fg
 
         // Swallow clicks so they don't reach the dismiss handler behind.
         MouseArea { anchors.fill: parent }
 
-        // ── Search bar ──────────────────────────────────────────────
-        Rectangle {
-            id: searchBar
-            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 14 }
-            height: 46
-            color: Theme.alpha(Theme.surface, 0.9)
-            radius: Theme.radiusSm
-            border.width: 1
-            border.color: search.activeFocus
-                ? Theme.alpha(Theme.accent, 0.65)
-                : Theme.alpha(Theme.fgMuted, 0.4)
-            Behavior on border.color { ColorAnimation { duration: 150 } }
+        // ── Header ──────────────────────────────────────────────────
+        Item {
+            id: header
+            anchors { top: parent.top; left: parent.left; right: parent.right; margins: Theme.padding }
+            height: Theme.headerHeight
 
             Text {
-                id: searchIcon
-                anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                text: root.mode === "" ? "" : ""
-                font.family: Theme.iconFont
-                font.pixelSize: 15
-                color: Theme.accent
-            }
-
-            // Breadcrumb chip showing which tree we're inside.
-            Rectangle {
-                id: crumb
+                id: backButton
                 visible: root.mode !== ""
-                anchors { left: searchIcon.right; leftMargin: 10; verticalCenter: parent.verticalCenter }
-                width: crumbText.implicitWidth + 18
-                height: 24
-                radius: 6
-                color: Theme.alpha(Theme.accent, 0.2)
+                anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                width: 30
+                text: "←"
+                font.family: Theme.uiFont
+                font.pixelSize: Theme.fontSize
+                color: backHover.containsMouse ? Theme.accent : Theme.alpha(Theme.fg, 0.55)
 
-                Text {
-                    id: crumbText
-                    anchors.centerIn: parent
-                    text: root.mode === "apps" ? "Applications" : "Web Links"
-                    font.family: Theme.uiFont
-                    font.pixelSize: 11
-                    font.weight: Font.Medium
-                    color: Theme.accent
+                MouseArea {
+                    id: backHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.enter("")
                 }
             }
 
             TextInput {
                 id: search
                 anchors {
-                    left: crumb.visible ? crumb.right : searchIcon.right
-                    leftMargin: 10
+                    left: backButton.visible ? backButton.right : parent.left
                     right: parent.right
-                    rightMargin: 14
                     verticalCenter: parent.verticalCenter
                 }
                 font.family: Theme.uiFont
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontSize
                 color: Theme.fg
                 selectionColor: Theme.alpha(Theme.accent, 0.45)
                 selectedTextColor: Theme.fg
                 clip: true
 
-                onTextChanged: list.currentIndex = 0
+                onTextChanged: {
+                    list.currentIndex = 0;
+                    root.confirmKey = "";
+                }
 
                 Text {
                     anchors.fill: parent
                     verticalAlignment: Text.AlignVCenter
                     visible: !search.text
-                    text: root.mode === "apps" ? "Search applications..."
-                        : root.mode === "weblinks" ? "Search links, or the web..."
-                        : "Search, or pick a category..."
+                    text: root.mode === "apps" ? "Applications…"
+                        : root.mode === "weblinks" ? "Web Links…"
+                        : root.mode === "power" ? "Power…"
+                        : "Go…"
                     font: search.font
-                    color: Theme.fgMuted
+                    color: Theme.fg
+                    opacity: 0.58
                 }
 
                 Keys.onEscapePressed: root.back()
@@ -323,22 +403,18 @@ PanelWindow {
         ListView {
             id: list
             anchors {
-                top: searchBar.bottom; topMargin: 6
-                left: parent.left; leftMargin: 8
-                right: parent.right; rightMargin: 8
-                bottom: parent.bottom; bottomMargin: 8
+                top: header.bottom; topMargin: Theme.headerGap
+                left: parent.left; leftMargin: Theme.padding
+                right: parent.right; rightMargin: Theme.padding
+                bottom: parent.bottom; bottomMargin: Theme.padding
             }
             clip: true
             model: entryModel
-            spacing: 2
+            spacing: Theme.rowGap
             currentIndex: 0
+            onCurrentIndexChanged: root.confirmKey = ""
             highlightMoveDuration: 120
-            // Keep the selection on screen when arrowing past the edge.
-            highlightRangeMode: ListView.ApplyRange
-            preferredHighlightBegin: 60
-            preferredHighlightEnd: height - 60
-
-            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+            boundsBehavior: Flickable.StopAtBounds
 
             delegate: Rectangle {
                 id: row
@@ -346,26 +422,25 @@ PanelWindow {
                 required property var modelData
                 required property int index
                 readonly property alias entry: row.modelData
+                readonly property bool current: ListView.isCurrentItem
+                readonly property bool confirming: root.confirmKey !== "" && root.confirmKey === entry.key
+                readonly property color tint: confirming ? Theme.error : current ? Theme.accent : Theme.fg
 
                 width: list.width
-                height: 54
-                radius: Theme.radiusSm
-                color: list.currentIndex === index
-                    ? Theme.alpha(Theme.accent, 0.18)
-                    : hover.containsMouse
-                        ? Theme.alpha(Theme.fg, 0.06)
-                        : "transparent"
-                Behavior on color { ColorAnimation { duration: 120 } }
+                height: root.showDetail ? Theme.detailRowHeight : Theme.rowHeight
+                radius: Theme.rounding
+                color: current ? Theme.selected : "transparent"
 
                 Item {
                     id: iconHolder
-                    width: 34
-                    height: 34
-                    anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                    width: 42
+                    height: Theme.iconSize
+                    anchors { left: parent.left; leftMargin: 9; verticalCenter: parent.verticalCenter }
 
                     IconImage {
                         id: appIcon
-                        anchors.fill: parent
+                        anchors.centerIn: parent
+                        implicitSize: Theme.iconSize
                         asynchronous: true
                         source: row.entry.icon || ""
                         visible: row.entry.icon !== "" && status === Image.Ready
@@ -376,60 +451,71 @@ PanelWindow {
                         visible: !appIcon.visible
                         text: row.entry.glyph
                         font.family: Theme.iconFont
-                        font.pixelSize: 20
-                        color: row.entry.kind === "category" ? Theme.accent : Theme.alpha(Theme.fg, 0.55)
+                        font.pixelSize: Theme.iconSize
+                        color: row.tint
                     }
                 }
 
                 Column {
                     anchors {
-                        left: iconHolder.right; leftMargin: 14
-                        right: chevron.left; rightMargin: 10
+                        left: iconHolder.right; leftMargin: 7
+                        right: chevron.left; rightMargin: 7
                         verticalCenter: parent.verticalCenter
                     }
-                    spacing: 2
+                    spacing: 4
 
                     Text {
                         width: parent.width
-                        text: row.entry.name
+                        text: row.confirming ? row.entry.name + " now?" : row.entry.name
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontSize
                         font.weight: Font.Medium
-                        color: Theme.fg
+                        color: row.tint
                         elide: Text.ElideRight
                     }
 
+                    // Searching from the start menu mixes every tree, so say
+                    // where each hit came from.
                     Text {
                         width: parent.width
-                        visible: text !== "" && text !== row.entry.name
-                        text: row.entry.desc
+                        visible: root.showDetail
+                        text: ({ app: "Applications", weblink: "Web Links", power: "Power", websearch: "DuckDuckGo" })[row.entry.kind] || ""
                         font.family: Theme.uiFont
-                        font.pixelSize: 11
-                        color: Theme.fgDim
+                        font.pixelSize: Theme.fontSmall
+                        color: Theme.fg
+                        opacity: 0.52
                         elide: Text.ElideRight
                     }
                 }
 
-                // Categories get an affordance; cross-tree hits get a tag so
-                // you can tell an app from a link when searching from the root.
                 Text {
                     id: chevron
-                    anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                    text: row.entry.kind === "category" ? ""
-                        : (root.mode === "" && row.entry.kind === "weblink") ? "link"
-                        : ""
-                    font.family: row.entry.kind === "category" ? Theme.iconFont : Theme.uiFont
-                    font.pixelSize: row.entry.kind === "category" ? 14 : 10
-                    color: Theme.fgMuted
+                    width: 16
+                    anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter }
+                    text: row.entry.kind === "category" ? "›" : ""
+                    font.family: Theme.uiFont
+                    font.pixelSize: Theme.fontSize
+                    color: row.tint
+                    opacity: 0.36
                 }
 
                 MouseArea {
-                    id: hover
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onEntered: list.currentIndex = row.index
-                    onClicked: root.activate(row.entry)
+                    // Only a real mouse move selects. Otherwise the menu opening
+                    // under a resting pointer could preselect, say, Shut down.
+                    onPositionChanged: mouse => {
+                        const p = mapToItem(null, mouse.x, mouse.y);
+                        if (root.pointer && (p.x !== root.pointer.x || p.y !== root.pointer.y))
+                            list.currentIndex = row.index;
+                        root.pointer = p;
+                    }
+                    onClicked: {
+                        list.currentIndex = row.index;
+                        root.activate(row.entry);
+                    }
                 }
             }
 
@@ -438,8 +524,9 @@ PanelWindow {
                 visible: list.count === 0
                 text: "No matches"
                 font.family: Theme.uiFont
-                font.pixelSize: 13
-                color: Theme.fgMuted
+                font.pixelSize: Theme.fontSize
+                color: Theme.fg
+                opacity: 0.58
             }
         }
     }

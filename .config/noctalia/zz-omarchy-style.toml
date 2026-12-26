@@ -3,6 +3,7 @@
 # Colours are in palettes/Omarchy-Menu.json.
 
 [theme]
+source = "custom"
 custom_palette = "Omarchy-Menu"
 
 [shell]

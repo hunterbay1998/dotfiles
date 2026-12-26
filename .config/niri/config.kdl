@@ -27,6 +27,7 @@ input {
 
     touchpad {
         tap
+        dwt  // ignore the touchpad while typing
     }
     mouse
 
@@ -130,3 +131,6 @@ include optional=true "gaps-off.kdl"
 
 // Super+Shift+G (niri-focus) writes this while focus mode is on (no borders, dim unfocused).
 include optional=true "focus-mode.kdl"
+
+// Superwhisper's dictation shortcuts. Change them in Superwhisper's settings.
+include optional=true "superwhisper.kdl" // superwhisper: managed shortcuts

@@ -15,10 +15,17 @@ ShellRoot {
         function reveal(): void { launcher.show(); }
         function hide(): void { launcher.hide(); }
 
-        // Jump straight into a tree: "apps" or "weblinks".
+        // Jump straight into a tree: "apps", "weblinks" or "power".
         function open(tree: string): void {
-            launcher.show();
-            launcher.enter(tree);
+            launcher.showTree(tree);
+        }
+
+        // Same, but a second press closes it. For keybinds.
+        function toggleTree(tree: string): void {
+            if (launcher.visible)
+                launcher.hide();
+            else
+                open(tree);
         }
     }
 }

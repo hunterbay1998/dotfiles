@@ -39,6 +39,23 @@ POWER = {
 }
 
 
+# Nerd Font icon for each page in the main menu; new pages get a plain dot.
+ICONS = {
+    "appearance": 0xf1fc, "archives": 0xf187, "battery": 0xf240, "bluetooth": 0xf293,
+    "brightness": 0xf185, "clock": 0xf017, "defaults": 0xf009, "display": 0xf108,
+    "dotfiles": 0xf126, "drives": 0xf0a0, "input": 0xf11c, "keybinds": 0xf084,
+    "logs": 0xf15c, "nvpn": 0xf132, "packages": 0xf1b2, "samba": 0xf0e8,
+    "services": 0xf013, "snapshots": 0xf1da, "sound": 0xf028, "ssh": 0xf120,
+    "startup": 0xf135, "sysinfo": 0xf05a, "tarball": 0xf1c6, "torrents": 0xf019,
+    "update": 0xf021, "ventoy": 0xf287, "weblinks": 0xf0ac, "wifi": 0xf1eb,
+    "zips": 0xf1c6, "__power": 0xf011,
+}
+
+
+def icon(page):
+    return chr(ICONS.get(Path(page).stem, 0xf111))
+
+
 # ---------- status header ----------
 
 def sh(*cmd):
@@ -175,18 +192,16 @@ def main():
 
     while True:
         found = scripts()
-        # Search matches only the page name (the first column), not the description.
-        width = max((len(title(p)) for p in found), default=5) + 2
-        items = [f"{p.name}\t{title(p):<{width}}\t{(docstring(p).splitlines() or [''])[0]}"
-                 for p in found]
-        items.append(f"__power\t{'Power':<{width}}\tLock, suspend, log out, reboot, shut down")
+        # Just icon and name, like the Omarchy menu; the preview has the description.
+        items = [f"{p.name}\t{icon(p)}   {title(p)}" for p in found]
+        items.append(f"__power\t{icon('__power')}   Power")
 
         status = status_line()
         _, choice = fzf(items, "Control", header=(f"{status}\n" if status else "")
-                        + "Type to search · Enter: open · Esc: quit",
+                        + "/ search · Enter open · Esc quit",
                         preview=f"{sys.executable} {SELF} --preview {{1}}", keyed=True, rank=True,
                         names_only=True,
-                        height="100%", list_height=60)
+                        height="100%")
         if choice is None:
             return
         page, _, label = choice.partition("|")

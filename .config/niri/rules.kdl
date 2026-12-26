@@ -14,6 +14,7 @@ window-rule {
     match app-id="keybinds"
     match app-id="weblinks"
     match app-id="dropterm"
+    match app-id=r#"^org\.omarchy\."#
     draw-border-with-background false
     background-effect {
         blur true
@@ -33,6 +34,14 @@ window-rule {
     open-floating true
     default-column-width { fixed 800; }
     default-window-height { fixed 500; }
+}
+
+// Terminals opened from the Omarchy menu (Mod+A)
+window-rule {
+    match app-id=r#"^org\.omarchy\.terminal$"#
+    open-floating true
+    default-column-width { fixed 800; }
+    default-window-height { fixed 550; }
 }
 
 // Noctalia settings panel
@@ -127,6 +136,29 @@ window-rule {
     open-floating true
     default-column-width { fixed 760; }
     default-window-height { fixed 460; }
+}
+
+// Terminals get the menus' pale outline while focused
+window-rule {
+    match app-id="kitty"
+    match app-id="yazi"
+    match app-id="dropterm"
+    match app-id="keybinds"
+    border {
+        active-color "#a9b1d6"
+    }
+}
+
+// The fzf menus get the Omarchy menu's pale outline instead of the blue one
+window-rule {
+    match app-id="kitty" title="^control\\.py$"
+    match app-id="kitty" title="^update\\.py$"
+    match app-id="nvpn"
+    match app-id="weblinks"
+    border {
+        active-color "#a9b1d6"
+        inactive-color "#a9b1d6"
+    }
 }
 
 // Noctalia panels/bar: blur the real windows behind them, not just the wallpaper
