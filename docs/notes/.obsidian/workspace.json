@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "python/subprocess.md",
+                "file": "python/pathlib.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "subprocess"
+              "title": "pathlib"
             }
           }
         ]
@@ -189,6 +189,9 @@
   },
   "active": "fc11f60b5d727523",
   "lastOpenFiles": [
+    "python/subprocess.md",
+    "python/pathlib.md",
+    "python/pathlib.md.tmp.113865.6d796eb88fd0",
     "Arch/rsync.md",
     "Arch/plymouth.md",
     "Arch/permissions.md",
@@ -214,7 +217,6 @@
     "Arch/chroot.md.tmp.27857.d24416e6efcb",
     "Arch/chroot.md",
     "Arch/chroot.md.tmp.27857.af1af92f6ff7",
-    "Arch/luks.md.tmp.27857.0b5178171a3e",
     "Arch/yay.md",
     "Arch/sshfs.md",
     "Arch/sddm.md",
@@ -223,8 +225,6 @@
     "Arch/systemd.md",
     "Arch/samba.md",
     "Arch/sed.md",
-    "Arch/shell.md",
-    "python/functions.md",
     "Untitled 1.canvas",
     "Untitled.canvas"
   ]
