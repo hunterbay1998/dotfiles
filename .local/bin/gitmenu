@@ -2,8 +2,7 @@
 import subprocess
 
 def run(cmd):
-    result = subprocess.run(cmd, text=True, check=True)
-    return result
+    subprocess.run(cmd, text=True, check=True)
 
 
 GREEN = "\033[32m"
@@ -14,14 +13,13 @@ RESET = "\033[0m"
 
 
 def menu():
+    print()
     print(f"{BOLD}1{RESET}{GREY}: git status{RESET}")
     print(f"{BOLD}2{RESET}{GREY}: git add .{RESET}")
     print(f"{BOLD}3{RESET}{GREY}: git commit -m{RESET}")
     print(f"{BOLD}4{RESET}{GREY}: git push{RESET}")
     print(f"{BOLD}5{RESET}{GREY}: git pull{RESET}")
     print(f"{BOLD}q{RESET}{GREY}: quit{RESET}")
-
-menu()              
 
 def git_status():
     run(["git", "status"])
@@ -33,9 +31,13 @@ def git_pull():
 def git_add():
     run(["git", "add", "."])
     print(f"{GREEN}git added{RESET}")
+    run(["git", "status", "--short"])
 
 def git_commit():
     message = input("What is your comment\n> ")
+    if not message.strip():
+        print(f"{RED}Commit cancelled, no message{RESET}")
+        return
     run(["git", "commit", "-m", message])
 
 def git_push():
@@ -45,9 +47,11 @@ def git_push():
 
 
 while True:
-    choice = input("> ")
+    menu()
 
     try:
+        choice = input("> ")
+
         if choice == "1":
             git_status()
 
@@ -73,6 +77,10 @@ while True:
 
     except subprocess.CalledProcessError:
         print(f"{RED}Git command failed{RESET}")
+
+    except (KeyboardInterrupt, EOFError):
+        print(f"\n{GREEN}Quitting{RESET}")
+        break
 
 
 
