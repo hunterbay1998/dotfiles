@@ -189,8 +189,9 @@
   },
   "active": "fc11f60b5d727523",
   "lastOpenFiles": [
-    "python/subprocess.md",
+    "markdown.md",
     "python/pathlib.md",
+    "python/subprocess.md",
     "python/pathlib.md.tmp.113865.6d796eb88fd0",
     "Arch/rsync.md",
     "Arch/plymouth.md",
@@ -224,7 +225,6 @@
     "Arch/claude-dropdown.md",
     "Arch/systemd.md",
     "Arch/samba.md",
-    "Arch/sed.md",
     "Untitled 1.canvas",
     "Untitled.canvas"
   ]
