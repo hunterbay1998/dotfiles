@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "python/pathlib.md",
+                "file": "python/random.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,10 +21,21 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "pathlib"
+              "title": "random"
+            }
+          },
+          {
+            "id": "82de4deb47fbbaa0",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "New tab"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -187,11 +198,25 @@
       "bases:Create new base": false
     }
   },
-  "active": "fc11f60b5d727523",
+  "active": "82de4deb47fbbaa0",
   "lastOpenFiles": [
-    "markdown.md",
+    "python/random.md",
     "python/pathlib.md",
     "python/subprocess.md",
+    "python/def.md",
+    "python/time.md",
+    "python/operators.md",
+    "python/loops.md",
+    "python/json.md",
+    "python/errors.md",
+    "python/dicts.md",
+    "python/argparse.md",
+    "python/shutil.md",
+    "python/strings.md",
+    "python/conditionals.md",
+    "python/note.md",
+    "python/functions.md",
+    "python/automate.md",
     "python/pathlib.md.tmp.113865.6d796eb88fd0",
     "Arch/rsync.md",
     "Arch/plymouth.md",
@@ -202,12 +227,6 @@
     "Arch/luks.md",
     "Arch/kernel.md",
     "Arch/dd.md",
-    "Arch/fstab.md",
-    "Arch/mounting.md",
-    "Arch/ssh.md",
-    "Arch/packages.md",
-    "Arch/Arch.md",
-    "Arch/commands.md",
     "Arch/Arch.md.tmp.27857.1bb3449bd4dc",
     "Arch/sddm.md.tmp.27857.51c3cafabb55",
     "Arch/paru.md.tmp.27857.d207899098b8",
@@ -216,15 +235,7 @@
     "Arch/commands.md.tmp.27857.af9dd375e42d",
     "Arch/pacman.md.tmp.27857.ff5c73bdad7a",
     "Arch/chroot.md.tmp.27857.d24416e6efcb",
-    "Arch/chroot.md",
     "Arch/chroot.md.tmp.27857.af1af92f6ff7",
-    "Arch/yay.md",
-    "Arch/sshfs.md",
-    "Arch/sddm.md",
-    "Arch/bluetooth.md",
-    "Arch/claude-dropdown.md",
-    "Arch/systemd.md",
-    "Arch/samba.md",
     "Untitled 1.canvas",
     "Untitled.canvas"
   ]

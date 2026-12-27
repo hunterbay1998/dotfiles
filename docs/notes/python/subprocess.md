@@ -1,6 +1,16 @@
-# Python System Scripting — Quick Reference
+# Python subprocess
 
-## The example this is based on
+subprocess lets Python run terminal commands, like `pacman` or `lsblk`, and use what they print.
+
+```python
+import subprocess
+```
+
+Don't name your script `subprocess.py`, it breaks the import.
+
+## Start here
+
+This counts the packages you've installed:
 
 ```python
 import subprocess
@@ -11,138 +21,171 @@ result = subprocess.run(
     text=True,
     check=True,
 )
+
 packages = result.stdout.split()
-print(f"{len(packages)} explicitly installed packages")
+print(f"{len(packages)} packages")
 ```
 
----
+1. `subprocess.run()` runs `pacman -Qeq` and waits for it to finish
+2. `result` holds everything about how it went
+3. `result.stdout` is the text the command printed
+4. `.split()` turns that text into a list, one package per item
 
-## `subprocess.run()`
+The three options are explained below. You'll nearly always want all three when you use the output.
 
-- A **function** in the `subprocess` module — not a method.
-  - Functions belong to modules: `subprocess.run(...)`
-  - Methods belong to objects: `result.stdout.split()`
-  - The dot just means "look inside this thing" in both cases.
-- Runs a command, waits for it to finish, returns a `CompletedProcess` object.
-- Pass the command as a **list**, not a string: `["pacman", "-Qeq"]`
-  - Each argument is its own list item.
-  - Avoids `shell=True`, which is a security risk and mangles filenames with spaces.
+## 1. Run a command
 
----
+Write the command as a **list**, with each part as its own item:
 
-## `capture_output=True`
+```python
+subprocess.run(["echo", "hello there"])    # like typing: echo "hello there"
+```
 
-- **Without it:** the command inherits your terminal. Output prints to screen, Python never sees it, and `result.stdout` is `None`.
-- **With it:** output is redirected into Python. Nothing prints; it lands in `result.stdout` and `result.stderr`.
-- Rule of thumb: if you want to *use* the output, capture it. If you just want the user to see it, don't.
+- You split it up where the spaces would be in the terminal
+- A filename with spaces in it stays as one item, no extra quotes needed
+- You may see `shell=True` online. Avoid it: if a filename or something typed in has special characters, it can run commands you didn't mean
 
----
+With no options, it prints straight to your terminal, as if you'd typed it yourself.
 
-## `text=True`
+## 2. Use the output: capture_output and text
 
-- **Without it:** you get raw bytes — `b'firefox\nvim\n'` (note the `b`).
-  - `.split()` on bytes gives you bytes objects, which won't compare cleanly to `"firefox"`.
-- **With it:** Python decodes to a normal `str`.
-- Almost always what you want.
+```python
+result = subprocess.run(["echo", "hello"], capture_output=True, text=True)
 
----
+print(result.stdout)    # hello
+```
 
-## `check=True`
+| Option | With it | Without it |
+|--------|---------|------------|
+| `capture_output=True` | The output goes into `result` | It goes to the screen, and `result.stdout` is `None` |
+| `text=True` | You get normal text | You get bytes, like `b'hello\n'` |
 
-- **Without it:** a failed command (non-zero exit code) is silently ignored. You get empty stdout and your script processes nothing, happily.
-- **With it:** raises `subprocess.CalledProcessError` on failure.
-- Catch it:
+**Want to use the output? Capture it. Only want to see it? Don't.**
+
+What's in `result`:
+
+- `result.stdout`: the normal output
+- `result.stderr`: the error messages, kept separate
+- `result.returncode`: `0` means it worked, anything else usually means it failed
+
+## 3. Stop if it fails: check
+
+Without `check=True`, a failed command is ignored and your script carries on.
+
+With it, you get a `CalledProcessError` you can catch:
 
 ```python
 try:
-    result = subprocess.run([...], capture_output=True, text=True, check=True)
+    subprocess.run(
+        ["ls", "/not/a/folder"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
 except subprocess.CalledProcessError as e:
-    print(f"command failed: {e}")
+    print("It failed:", e.stderr)
 ```
 
-- Matters most in destructive scripts (mounting, deleting). You want loud failures, not quiet ones.
+> **Careful:** always use `check=True` in scripts that delete, move or mount things. You want it to stop, not carry on.
 
----
-
-## stdout — the common misconception
-
-- **stdout does NOT mean "the terminal."**
-- It's the standard **output stream** a program writes to. Where it *goes* is separate:
-  - normally → your terminal
-  - `cmd > file.txt` → a file
-  - `cmd | grep x` → another program
-  - `capture_output=True` → a Python variable
-- So `result.stdout` is text sitting in memory. It never touched your screen. That's the point — you captured it so you could work on it.
-- **stderr** is the sibling stream for errors, kept separate so error messages don't contaminate the data you're parsing.
-
----
-
-## `.split()`
-
-- A **method on strings**. Chops a string into a list.
-- With no arguments: splits on *any* whitespace (spaces, tabs, newlines) and discards empty results.
-  - `"firefox\nvim\n".split()` → `["firefox", "vim"]`
-- With an argument: splits on exactly that.
-  - `"a:b:c".split(":")` → `["a", "b", "c"]`
-- Related: `.splitlines()` splits only on newlines — better when fields may contain spaces.
-
----
-
-## Reading command output as JSON
-
-- Many tools print for **humans** (aligned columns, tree characters, blank cells). Parsing that with `.split()` breaks when:
-  - a label contains a space → splits into two fields
-  - a column is empty → everything after it shifts left
-  - tree characters like `└─` glue onto names
-- Many tools have a **machine-readable flag**:
-  - `lsblk -J`
-  - `ip -j addr`
-  - `journalctl -o json`
-  - `systemctl --output=json`
-- Parse it into real Python dicts and lists with `json.loads()`:
+## 4. Turn the output into a list
 
 ```python
-import json, subprocess
-
-r = subprocess.run(["lsblk", "-J", "-o", "NAME,SIZE,MOUNTPOINT"],
-                   capture_output=True, text=True, check=True)
-data = json.loads(r.stdout)
+"firefox\nneovim\n".split()          # ['firefox', 'neovim']
+"my file\nother\n".splitlines()      # ['my file', 'other']
 ```
 
-- Now `device["size"]` instead of `parts[3]`. Spaces are fine, empty fields are `None`.
-- **Rule:** before writing `.split()` on command output, check `man <command>` for a JSON flag.
+- `.split()` splits on every space and new line
+- `.splitlines()` only splits on new lines. Use it if a line could have spaces in it
 
----
+## 5. Better than splitting: JSON
 
-## Read vs Act
+Output with columns is made for people to read, and splitting it breaks easily. An empty column or a name with a space puts everything in the wrong place.
 
-- `json.loads()` gives you a **snapshot in memory** — a copy.
-- Editing that dict changes **nothing** on the system:
+Many commands can give you JSON instead, which Python turns into dicts and lists:
 
 ```python
-data["blockdevices"][0]["mountpoint"] = "/mnt/backup"   # does nothing
+import json
+
+result = subprocess.run(
+    ["lsblk", "-J", "-o", "NAME,SIZE"],
+    capture_output=True,
+    text=True,
+    check=True,
+)
+
+data = json.loads(result.stdout)
+
+for device in data["blockdevices"]:
+    print(device["name"], device["size"])
 ```
 
-- To change the system you still run a command. JSON just helps you decide *which*:
+| Command | JSON option |
+|---------|-------------|
+| `lsblk` | `-J` |
+| `ip addr` | `ip -j addr` |
+| `journalctl` | `-o json` (one JSON object per line) |
+
+Check `man <command>` for a JSON option before you split anything.
+
+**`data` is only a copy.** Changing it doesn't change your system. To do that, run another command:
+
+1. **Read:** run a command to see what's there
+2. **Decide:** use Python to pick what you want
+3. **Act:** run a command that does it
+
+## 6. Shell or Python?
+
+| Use a shell alias or function for | Use Python for |
+|-----------------------------------|----------------|
+| Shortcuts for one command | Lots of `if`s and loops |
+| Changing folder with `cd` | Working with JSON |
+| Setting environment variables | Handling errors properly |
+
+- A Python script can't change your terminal's folder. It runs separately, so its `cd` ends when it does
+
+## When it goes wrong
+
+| What happened | Why | Fix |
+|---------------|-----|-----|
+| `FileNotFoundError` with the command's name | It isn't installed, or the whole command is one string | `["pacman", "-Qeq"]`, not `"pacman -Qeq"` |
+| `result.stdout` is `None` | You didn't capture it | `capture_output=True` |
+| The output looks like `b'...'` | It's bytes | `text=True` |
+| `result.stdout` is empty | The command failed, or printed to stderr | Add `check=True`, and print `result.stderr` |
+| `CalledProcessError` | The command failed | Print `e.stderr` to see why |
+| `~` or `*` doesn't work | The shell normally fills those in | Use `Path.home()` and `.glob()` from pathlib |
+
+## Full example: are these installed?
 
 ```python
-# READ — inspect what exists
-devices = json.loads(r.stdout)["blockdevices"]
-target = next(d for d in devices if d["label"] == "Backup")
+import subprocess
 
-# ACT — actually do it
-subprocess.run(["udisksctl", "mount", "-b", target["path"]], check=True)
+wanted = ["git", "neovim", "not-a-real-package"]
+
+result = subprocess.run(
+    ["pacman", "-Qq"],
+    capture_output=True,
+    text=True,
+    check=True,
+)
+installed = result.stdout.split()
+
+for package in wanted:
+    if package in installed:
+        print(package, "is installed")
+    else:
+        print(package, "is missing")
 ```
 
-- The pattern: **read → decide → act.**
-- Where you *do* write JSON: your own state files, via `json.dump()` / `json.load()`.
-  For config you edit by hand, TOML is nicer (comments, less punctuation) — read with `tomllib`.
+## Cheat sheet
 
----
-
-## Shell vs Python
-
-- **Shell (alias / zsh function):** anything that must affect your *current shell* — `cd`, exporting env vars, one-line command shortcuts.
-  - A Python script **cannot** change your shell's directory. It's a child process with its own copy of the working directory; it changes that, then exits.
-- **Python:** real logic — branching, parsing structured output, error handling, saved state, more than ~15 lines.
-- **The tell:** once you need an `if` inside a `for` inside a bash script, you wanted Python three lines ago.
+| I want | Use |
+|--------|-----|
+| Run a command | `subprocess.run(["ls", "-l"])` |
+| Keep the output | `capture_output=True, text=True` |
+| Stop if it fails | `check=True` |
+| The output | `result.stdout` |
+| The error messages | `result.stderr` |
+| Did it work? | `result.returncode == 0` |
+| Output to a list | `result.stdout.splitlines()` |
+| JSON to a dict | `json.loads(result.stdout)` |
