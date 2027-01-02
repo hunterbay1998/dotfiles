@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "python/random.md",
+                "file": "Arch/permissions.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,21 +21,10 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "random"
-            }
-          },
-          {
-            "id": "82de4deb47fbbaa0",
-            "type": "leaf",
-            "state": {
-              "type": "empty",
-              "state": {},
-              "icon": "lucide-file",
-              "title": "New tab"
+              "title": "permissions"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -198,24 +187,27 @@
       "bases:Create new base": false
     }
   },
-  "active": "82de4deb47fbbaa0",
+  "active": "fc11f60b5d727523",
   "lastOpenFiles": [
-    "python/random.md",
-    "python/pathlib.md",
-    "python/subprocess.md",
-    "python/def.md",
-    "python/time.md",
-    "python/operators.md",
-    "python/loops.md",
-    "python/json.md",
-    "python/errors.md",
-    "python/dicts.md",
-    "python/argparse.md",
     "python/shutil.md",
     "python/strings.md",
+    "python/subprocess.md",
+    "python/time.md",
     "python/conditionals.md",
-    "python/note.md",
+    "python/operators.md",
     "python/functions.md",
+    "python/loops.md",
+    "python/random.md",
+    "python/pathlib.md",
+    "Arch/sddm.md",
+    "Arch/samba.md",
+    "Arch/sshfs.md",
+    "python/errors.md",
+    "python/def.md",
+    "python/json.md",
+    "python/dicts.md",
+    "python/argparse.md",
+    "python/note.md",
     "python/automate.md",
     "python/pathlib.md.tmp.113865.6d796eb88fd0",
     "Arch/rsync.md",
@@ -224,9 +216,6 @@
     "Arch/paru.md",
     "Arch/partitioning.md",
     "Arch/pacman.md",
-    "Arch/luks.md",
-    "Arch/kernel.md",
-    "Arch/dd.md",
     "Arch/Arch.md.tmp.27857.1bb3449bd4dc",
     "Arch/sddm.md.tmp.27857.51c3cafabb55",
     "Arch/paru.md.tmp.27857.d207899098b8",
